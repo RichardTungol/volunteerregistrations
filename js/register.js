@@ -638,6 +638,37 @@
   // content is already showing rather than blanking the page).
   var SHEET_CONTENT_POLL_MS = 30000; // assumption: check every 30s — tell me if you want it faster/slower
 
+  // Remembers the last successful sheet sync in this browser, so a repeat
+  // visitor sees the synced content immediately on load instead of a brief
+  // flash of the hardcoded DEFAULT_PROGRAM_LIST while the first fetch is
+  // still in flight.
+  var SHEET_CACHE_KEY = "cp-volunteer-sheet-cache-v1";
+
+  function saveSheetCache(data) {
+    try {
+      localStorage.setItem(SHEET_CACHE_KEY, JSON.stringify(data));
+    } catch (e) { /* storage unavailable (private window, quota, etc.) — fine to skip */ }
+  }
+
+  function loadSheetCache() {
+    try {
+      var raw = localStorage.getItem(SHEET_CACHE_KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      if (!data || !Array.isArray(data.programs)) return null;
+      return data;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function applySheetData(data) {
+    if (!data || data.ok === false || !Array.isArray(data.programs)) return;
+    if (data.headline && welcomeTitleEl) welcomeTitleEl.textContent = data.headline;
+    if (data.lede && welcomeLedeEl) welcomeLedeEl.textContent = data.lede;
+    applyProgramList(data.programs);
+  }
+
   function pollSheetContent() {
     if (!SHEET_WEB_APP_URL) return;
     var sep = SHEET_WEB_APP_URL.indexOf("?") > -1 ? "&" : "?";
@@ -645,9 +676,8 @@
       .then(function (res) { return res.json(); })
       .then(function (data) {
         if (!data || data.ok === false || !Array.isArray(data.programs)) return;
-        if (data.headline && welcomeTitleEl) welcomeTitleEl.textContent = data.headline;
-        if (data.lede && welcomeLedeEl) welcomeLedeEl.textContent = data.lede;
-        applyProgramList(data.programs);
+        applySheetData(data);
+        saveSheetCache(data); // remember this as the last-known-good sync
       })
       .catch(function () { /* offline, blocked, or not deployed yet — keep showing the last known content */ });
   }
@@ -741,7 +771,15 @@
   /* Boot                                                                 */
   /* ------------------------------------------------------------------ */
 
-  applyProgramList(DEFAULT_PROGRAM_LIST);
+  // Show the last-synced sheet content immediately if we have it cached from
+  // a previous visit, so there's no flash of the hardcoded fallback list —
+  // then refresh from the network right after.
+  var cachedSheetData = SHEET_WEB_APP_URL ? loadSheetCache() : null;
+  if (cachedSheetData) {
+    applySheetData(cachedSheetData);
+  } else {
+    applyProgramList(DEFAULT_PROGRAM_LIST);
+  }
   loadDraft();
   updateProgress();
 
