@@ -711,6 +711,28 @@ img { max-width: 100%; }
   margin-top: .2rem;
 }
 
+
+
+
+.resource-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  border: 1px solid var(--green);
+  border-radius: 999px;
+  padding: .35rem .65rem;
+  font-family: inherit;
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  color: var(--green-ink);
+  text-decoration: none;
+  background: var(--white);
+  cursor: pointer;
+  transition: background .12s ease, color .12s ease, border-color .12s ease;
+}
+
 /* ---------------------------------------------------------------------- */
 /* Confirmation screen                                                     */
 /* ---------------------------------------------------------------------- */
