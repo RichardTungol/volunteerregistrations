@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CodePath Volunteer Registration</title>
+<meta name="description" content="Register to volunteer with CodePath for Fall 2026 — Resume Review Week and Mentorship Week.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============================================================= -->
+  <!-- Top bar: wordmark + progress                                   -->
+  <!-- ============================================================= -->
+  <header class="topbar">
+    <a class="wordmark wordmark--boxed" href="#" data-action="restart" aria-label="CodePath, back to start">
+      CODEPATH<span class="accent">*</span>ORG
+    </a>
+    <div class="progress-rail" role="progressbar" aria-label="Registration progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressbar">
+      <div class="progress-rail__fill" id="progress-fill"></div>
+    </div>
+    <span class="step-counter" id="step-counter">Start</span>
+  </header>
+
+  <main class="stage" id="stage">
+
+    <!-- =========================================================== -->
+    <!-- Screen 0 — Welcome                                           -->
+    <!-- =========================================================== -->
+    <section class="screen is-active" data-screen="welcome" aria-labelledby="welcome-title">
+
+      <!-- Full-bleed hero band -->
+      <div class="hero-band">
+        <div class="hero-band__inner">
+          <h1 class="welcome-title" id="welcome-title">Register to volunteer this fall.</h1>
+          <p class="welcome-lede" id="welcome-lede">
+            Thank you for supporting CodePath students this Fall. Our volunteer programs connect you 1:1 with students who rarely get this kind of access anywhere else.
+          </p>
+        </div>
+      </div>
+
+      <div class="welcome-body">
+        <div class="program-list" id="program-list" role="group" aria-label="Choose the week(s) you want to volunteer for">
+          <!-- Rendered by js/register.js — from the built-in default list, then kept
+               live from the "Page 1" tab of the Google Sheet (see gas/Code.gs). -->
+        </div>
+
+        <div class="welcome-cta-row">
+          <button class="btn btn-primary btn-cta-green" type="button" id="welcome-cta" data-action="start" disabled>Register to Volunteer</button>
+        </div>
+        <p class="time-estimate" id="welcome-cta-hint">Select at least one week to continue</p>
+
+        <!-- ===================================================== -->
+        <!-- General Resources & Support — from codepath.org/      -->
+        <!-- volunteer-resources, reskinned to match this page.     -->
+        <!-- ===================================================== -->
+        <div class="resources-row" aria-label="General resources and support">
+          <a class="resource-pill" href="https://go.codepath.org/vw-cancel-session" target="_blank" rel="noopener">
+            <span aria-hidden="true">🗓️</span> Cancel your session
+          </a>
+          <a class="resource-pill" href="https://go.codepath.org/vw-noshow-session" target="_blank" rel="noopener">
+            <span aria-hidden="true">⚠️</span> Report a no-show
+          </a>
+          <a class="resource-pill" href="mailto:volunteer@codepath.org">
+            <span aria-hidden="true">📧</span> Email support
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- Screen 1 — Program selection                                 -->
+    <!-- =========================================================== -->
+    <section class="screen" data-screen="programs" aria-labelledby="q-programs-title">
+      <p class="eyebrow"><span class="badge">1</span> Programs</p>
+      <h2 class="q-title" id="q-programs-title">Which Fall 2026 opportunity would you like to join?</h2>
+      <p class="q-sub">Choose all that apply — you can sign up for one week or both.</p>
+
+      <div class="choice-list" role="group" aria-labelledby="q-programs-title" id="program-choice-list">
+        <!-- Rendered by js/register.js, mirroring the welcome-screen program cards. -->
+      </div>
+
+      <span class="field-error" id="err-programs" role="alert"></span>
+
+      <div class="q-actions">
+        <button class="btn btn-primary" type="button" data-action="next" data-step="programs">OK</button>
+        <span class="key-hint">press <kbd>Enter ↵</kbd></span>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- Screen 2 — First name                                        -->
+    <!-- =========================================================== -->
+    <section class="screen" data-screen="first-name" aria-labelledby="q-first-title">
+      <p class="eyebrow"><span class="badge">2</span> About you</p>
+      <h2 class="q-title" id="q-first-title">What's your first name?</h2>
+      <div class="field">
+        <input type="text" id="first-name" name="firstName" placeholder="Type your answer here…" autocomplete="given-name" maxlength="80">
+        <span class="field-error" id="err-first-name" role="alert"></span>
+      </div>
+      <div class="q-actions">
+        <button class="btn btn-primary" type="button" data-action="next" data-step="first-name">OK</button>
+        <span class="key-hint">press <kbd>Enter ↵</kbd></span>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- Screen 3 — Last name                                         -->
+    <!-- =========================================================== -->
+    <section class="screen" data-screen="last-name" aria-labelledby="q-last-title">
+      <p class="eyebrow"><span class="badge">3</span> About you</p>
+      <h2 class="q-title" id="q-last-title">What's your last name?</h2>
+      <div class="field">
+        <input type="text" id="last-name" name="lastName" placeholder="Type your answer here…" autocomplete="family-name" maxlength="80">
+        <span class="field-error" id="err-last-name" role="alert"></span>
+      </div>
+      <div class="q-actions">
+        <button class="btn btn-primary" type="button" data-action="next" data-step="last-name">OK</button>
+        <span class="key-hint">press <kbd>Enter ↵</kbd></span>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- Screen 4 — Email                                              -->
+    <!-- =========================================================== -->
+    <section class="screen" data-screen="email" aria-labelledby="q-email-title">
+      <p class="eyebrow"><span class="badge">4</span> About you</p>
+      <h2 class="q-title" id="q-email-title">What's the best email to reach you?</h2>
+      <p class="q-sub">We'll send your calendar holds and student matches here.</p>
+      <div class="field">
+        <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" inputmode="email">
+        <span class="field-error" id="err-email" role="alert"></span>
+      </div>
+      <div class="q-actions">
+        <button class="btn btn-primary" type="button" data-action="next" data-step="email">OK</button>
+        <span class="key-hint">press <kbd>Enter ↵</kbd></span>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- Screen 5 — Time slots (dynamic per selected program)          -->
+    <!-- =========================================================== -->
+    <section class="screen" data-screen="slots" aria-labelledby="q-slots-title">
+      <p class="eyebrow"><span class="badge">5</span> Availability</p>
+      <h2 class="q-title" id="q-slots-title">Choose the time(s) you can volunteer.</h2>
+      <p class="q-sub">
+        Choose between 1 and 3 slots per week you joined. Each slot is a one-hour commitment to meet two students.
+        Times are shown in PT, followed by ET — please double-check your selection.
+      </p>
+
+      <div id="slot-groups"><!-- populated by register.js from PROGRAMS data --></div>
+
+      <span class="field-error" id="err-slots" role="alert"></span>
+
+      <p class="q-note">
+        We'll send calendar holds for the times you select. About one week before the event, we'll send your student matches, their resumes, and everything you need to prepare.
+      </p>
+
+      <div class="q-actions">
+        <button class="btn btn-primary" type="button" data-action="next" data-step="slots">OK</button>
+        <span class="key-hint">press <kbd>Enter ↵</kbd></span>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- Screen 6 — Zoom access                                        -->
+    <!-- =========================================================== -->
+    <section class="screen" data-screen="zoom" aria-labelledby="q-zoom-title">
+      <p class="eyebrow"><span class="badge">6</span> Logistics</p>
+      <h2 class="q-title" id="q-zoom-title">Will you be able to access Zoom during your sessions?</h2>
+
+      <div class="choice-list" role="radiogroup" aria-labelledby="q-zoom-title">
+        <div class="choice">
+          <input type="radio" id="zoom-yes" name="zoom" value="yes">
+          <label for="zoom-yes">
+            <span class="choice-mark">A</span>
+            <span class="choice-body"><span class="choice-title">Yes, I can access Zoom</span></span>
+          </label>
+        </div>
+        <div class="choice">
+          <input type="radio" id="zoom-no" name="zoom" value="no">
+          <label for="zoom-no">
+            <span class="choice-mark">B</span>
+            <span class="choice-body"><span class="choice-title">No, I'll provide an alternative</span></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field" id="zoom-alt-wrap" hidden>
+        <textarea id="zoom-alt" placeholder="Tell us what you'll use instead…"></textarea>
+      </div>
+
+      <span class="field-error" id="err-zoom" role="alert"></span>
+
+      <div class="q-actions">
+        <button class="btn btn-primary" type="button" data-action="next" data-step="zoom">OK</button>
+        <span class="key-hint">press <kbd>Enter ↵</kbd></span>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- Screen 7 — Review                                             -->
+    <!-- =========================================================== -->
+    <section class="screen" data-screen="review" aria-labelledby="q-review-title">
+      <p class="eyebrow"><span class="badge">7</span> Review</p>
+      <h2 class="q-title" id="q-review-title">Check your answers.</h2>
+      <p class="q-sub">Tap "Edit" next to anything you'd like to change.</p>
+
+      <dl class="review-list" id="review-list"><!-- populated by register.js --></dl>
+
+      <span class="field-error" id="err-review" role="alert"></span>
+
+      <div class="q-actions">
+        <button class="btn btn-primary" type="button" id="submit-btn" data-action="submit">Submit registration</button>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- Screen 8 — Confirmation                                       -->
+    <!-- =========================================================== -->
+    <section class="screen" data-screen="done" aria-labelledby="q-done-title">
+      <div class="confirm">
+        <div class="confirm-icon" aria-hidden="true">✓</div>
+        <p class="eyebrow">All set</p>
+        <h2 class="q-title" id="q-done-title">Thanks for signing up, <span id="done-name">friend</span>.</h2>
+        <p class="q-sub" id="done-detail">
+          We've logged your availability. Calendar holds for your selected slots are on the way, and your student matches will follow about a week before the event.
+        </p>
+        <button class="btn btn-ghost" type="button" data-action="restart">Submit another response</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <span>CodePath.org · a 501(c)(3) nonprofit</span>
+    <span>volunteer@codepath.org</span>
+  </footer>
+</div>
+
+<!-- floating desktop back/forward rail -->
+<nav class="step-nav" aria-label="Step navigation">
+  <button type="button" data-action="prev" aria-label="Previous question">↑</button>
+  <button type="button" data-action="next-nav" aria-label="Next question">↓</button>
+</nav>
+
+<script src="js/register.js"></script>
+</body>
+</html>
