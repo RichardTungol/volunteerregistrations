@@ -180,11 +180,11 @@ img { max-width: 100%; }
   font-family: var(--font-display);
   font-weight: 700;
   color: var(--navy-deep);
-  font-size: clamp(1.6rem, 3.6vw + .5rem, 2.6rem);
-  line-height: 1.18;
+  font-size: clamp(1.4rem, 2.4vw + .5rem, 2.15rem);
+  line-height: 1.24;
   text-wrap: balance;
   margin: 0 0 .6rem;
-  max-width: 24ch;
+  max-width: 46ch;
 }
 
 .q-sub {
