@@ -642,6 +642,35 @@
       .catch(function () { /* offline, blocked, or not deployed yet — keep showing the last known content */ });
   }
 
+
+  /* ------------------------------------------------------------------ */
+  /* "Email support" pill — shows the address instead of trying to open  */
+  /* a mail app (mailto: links don't reliably open anything for every    */
+  /* visitor). Also offers a copy-to-clipboard convenience.               */
+  /* ------------------------------------------------------------------ */
+
+  var emailPill = document.getElementById("email-support-pill");
+  var emailLabel = document.getElementById("email-support-label");
+
+  if (emailPill && emailLabel) {
+    emailPill.addEventListener("click", function () {
+      var email = emailPill.getAttribute("data-email");
+      try {
+        navigator.clipboard.writeText(email).then(function () {
+          emailLabel.textContent = "Copied: " + email;
+        }, function () {
+          emailLabel.textContent = email; // clipboard denied — still show the address
+        });
+      } catch (e) {
+        emailLabel.textContent = email; // clipboard unavailable — still show the address
+      }
+    });
+  }
+
+
+
+
+   
   /* ------------------------------------------------------------------ */
   /* Event wiring                                                        */
   /* ------------------------------------------------------------------ */
