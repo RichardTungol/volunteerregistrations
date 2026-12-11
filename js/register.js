@@ -57,6 +57,7 @@
 
   var state = {
     programs: [],          // ["resume", "mentorship"]
+    page2Answer: "",        // the chosen option from the "Page 2" sheet question
     firstName: "",
     lastName: "",
     email: "",
@@ -165,13 +166,13 @@
 
   function validateAndAdvance(step) {
     if (step === "programs") {
-      var checked = Array.prototype.slice.call(document.querySelectorAll("input[name='program']:checked")).map(function (i) { return i.value; });
-      if (checked.length === 0) {
-        setError("err-programs", "Please choose at least one program.");
+      var chosen = document.querySelector("input[name='page2choice']:checked");
+      if (!chosen) {
+        setError("err-programs", "Please choose an option to continue.");
         return;
       }
       setError("err-programs", "");
-      state.programs = checked;
+      state.page2Answer = chosen.value;
       goTo("first-name");
       return;
     }
@@ -322,7 +323,8 @@
     reviewListEl.innerHTML = "";
 
     var rows = [];
-    rows.push(["Program(s)", state.programs.map(function (k) { return PROGRAMS[k].label; }).join(" + "), "programs"]);
+    rows.push(["Program(s)", state.programs.map(function (k) { return PROGRAMS[k].label; }).join(" + "), "welcome"]);
+    rows.push([page2Question || "Additional question", state.page2Answer || "—", "programs"]);
     rows.push(["Name", state.firstName + " " + state.lastName, "first-name"]);
     rows.push(["Email", state.email, "email"]);
 
@@ -410,6 +412,9 @@
 
   var programListEl = document.getElementById("program-list");
   var programChoiceListEl = document.getElementById("program-choice-list");
+  var page2ChoiceListEl = document.getElementById("page2-choice-list");
+  var page2TitleEl = document.getElementById("q-programs-title");
+  var page2Question = ""; // kept for the Review screen's row label
   var welcomeCta = document.getElementById("welcome-cta");
   var welcomeCtaHint = document.getElementById("welcome-cta-hint");
   var welcomeTitleEl = document.getElementById("welcome-title");
@@ -574,6 +579,48 @@
     });
   }
 
+  // Renders the "Page 2" sheet-driven question: A2 is the question text,
+  // B2:B (down to the last filled cell) are the single-choice options.
+  function renderPage2Choices(data) {
+    if (!data) return;
+    page2Question = String(data.question || "").trim();
+    if (page2TitleEl && page2Question) page2TitleEl.textContent = page2Question;
+    if (!page2ChoiceListEl) return;
+
+    var prevChecked = null;
+    document.querySelectorAll("input[name='page2choice']:checked").forEach(function (box) {
+      prevChecked = box.value;
+    });
+
+    page2ChoiceListEl.innerHTML = "";
+    (data.options || []).forEach(function (opt, i) {
+      var wrap = document.createElement("div");
+      wrap.className = "choice";
+
+      var input = document.createElement("input");
+      input.type = "radio";
+      input.id = "page2-" + i;
+      input.name = "page2choice";
+      input.value = opt;
+      if (prevChecked === opt) input.checked = true;
+
+      var label = document.createElement("label");
+      label.setAttribute("for", input.id);
+      label.innerHTML =
+        '<span class="choice-mark">' + String.fromCharCode(65 + (i % 26)) + '</span>' +
+        '<span class="choice-body"><span class="choice-title">' + escapeHtml(opt) + '</span></span>';
+
+      wrap.appendChild(input);
+      wrap.appendChild(label);
+      page2ChoiceListEl.appendChild(wrap);
+    });
+  }
+
+  var DEFAULT_PAGE2 = {
+    question: "Which Fall 2026 opportunity would you like to join?",
+    options: ["Resume Review Week", "Mentorship Week"]
+  };
+
   // Parses "Mon, Oct 26 – Fri, Oct 30" into 5 weekday slot groups by reading
   // the real calendar forward from the start date (so slot dates are always
   // correct even if a sheet typo gets the weekday abbreviation wrong).
@@ -667,6 +714,7 @@
     if (data.headline && welcomeTitleEl) welcomeTitleEl.textContent = data.headline;
     if (data.lede && welcomeLedeEl) welcomeLedeEl.textContent = data.lede;
     applyProgramList(data.programs);
+    if (data.page2 && data.page2.question) renderPage2Choices(data.page2);
   }
 
   function pollSheetContent() {
@@ -764,6 +812,10 @@
   if (reviewModalEdit) reviewModalEdit.addEventListener("click", closeReviewModal);
   if (reviewModalProceed) {
     reviewModalProceed.addEventListener("click", function () {
+      // The "programs" step no longer shows these checkboxes (it now shows
+      // the Page 2 question instead), so capture the selection here, at the
+      // moment it's confirmed.
+      state.programs = Array.prototype.slice.call(document.querySelectorAll("input[name='program']:checked")).map(function (i) { return i.value; });
       closeReviewModal();
       goTo("programs");
     });
@@ -807,7 +859,7 @@
 
     if (action === "restart") {
       e.preventDefault();
-      state = { programs: [], firstName: "", lastName: "", email: "", slots: {}, zoom: "", zoomAlt: "" };
+      state = { programs: [], page2Answer: "", firstName: "", lastName: "", email: "", slots: {}, zoom: "", zoomAlt: "" };
       document.querySelectorAll("input[type='checkbox'], input[type='radio']").forEach(function (i) { i.checked = false; });
       document.querySelectorAll("input[type='text'], input[type='email'], textarea").forEach(function (i) { i.value = ""; });
       document.getElementById("zoom-alt-wrap").hidden = true;
@@ -846,6 +898,7 @@
   // a previous visit, so there's no flash of the hardcoded fallback list —
   // then refresh from the network right after.
   var cachedSheetData = SHEET_WEB_APP_URL ? loadSheetCache() : null;
+  renderPage2Choices(DEFAULT_PAGE2); // sane fallback, overwritten once the sheet syncs (if it includes page2)
   if (cachedSheetData) {
     applySheetData(cachedSheetData);
   } else {
