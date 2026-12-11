@@ -490,7 +490,17 @@
       var icon = document.createElement("div");
       icon.className = "program-card__icon";
       icon.setAttribute("aria-hidden", "true");
-      icon.textContent = PROGRAM_ICONS[i % PROGRAM_ICONS.length];
+      var customIcon = (p.icon || "").trim();
+      if (/^https?:\/\//i.test(customIcon)) {
+        var img = document.createElement("img");
+        img.src = customIcon;
+        img.alt = "";
+        icon.appendChild(img);
+      } else if (customIcon) {
+        icon.textContent = customIcon;
+      } else {
+        icon.textContent = PROGRAM_ICONS[i % PROGRAM_ICONS.length]; // no icon set — auto-assigned by position
+      }
       card.appendChild(icon);
 
       var h3 = document.createElement("h3");
