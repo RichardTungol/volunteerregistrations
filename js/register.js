@@ -707,6 +707,77 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Selection review pop-up — shown from the welcome screen before      */
+  /* moving on to the Programs step, so people can double-check what     */
+  /* they picked.                                                         */
+  /* ------------------------------------------------------------------ */
+
+  var reviewModal = document.getElementById("review-modal");
+  var reviewModalList = document.getElementById("review-modal-list");
+  var reviewModalClose = document.getElementById("review-modal-close");
+  var reviewModalEdit = document.getElementById("review-modal-edit");
+  var reviewModalProceed = document.getElementById("review-modal-proceed");
+  var reviewModalLastFocus = null;
+
+  function openReviewModal() {
+    if (!reviewModal) { goTo("programs"); return; } // modal missing for some reason — don't block the flow
+
+    var checked = Array.prototype.slice.call(document.querySelectorAll("input[name='program']:checked"));
+    if (checked.length === 0) {
+      syncProgramCards(); // nothing selected — surface the usual hint instead of an empty pop-up
+      return;
+    }
+
+    if (reviewModalList) {
+      reviewModalList.innerHTML = "";
+      checked.forEach(function (box) {
+        var program = PROGRAMS[box.value];
+        var li = document.createElement("li");
+        var title = document.createElement("span");
+        title.className = "modal-review-title";
+        title.textContent = program ? program.label : box.value;
+        li.appendChild(title);
+        if (program && program.range) {
+          var date = document.createElement("span");
+          date.className = "modal-review-date";
+          date.textContent = program.range;
+          li.appendChild(date);
+        }
+        reviewModalList.appendChild(li);
+      });
+    }
+
+    reviewModalLastFocus = document.activeElement;
+    reviewModal.hidden = false;
+    if (reviewModalClose) reviewModalClose.focus();
+  }
+
+  function closeReviewModal() {
+    if (!reviewModal) return;
+    reviewModal.hidden = true;
+    if (reviewModalLastFocus && typeof reviewModalLastFocus.focus === "function") {
+      reviewModalLastFocus.focus();
+    }
+  }
+
+  if (reviewModalClose) reviewModalClose.addEventListener("click", closeReviewModal);
+  if (reviewModalEdit) reviewModalEdit.addEventListener("click", closeReviewModal);
+  if (reviewModalProceed) {
+    reviewModalProceed.addEventListener("click", function () {
+      closeReviewModal();
+      goTo("programs");
+    });
+  }
+  if (reviewModal) {
+    reviewModal.addEventListener("click", function (e) {
+      if (e.target === reviewModal) closeReviewModal(); // backdrop click = cancel
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && reviewModal && !reviewModal.hidden) closeReviewModal();
+  });
+
+  /* ------------------------------------------------------------------ */
   /* Event wiring                                                        */
   /* ------------------------------------------------------------------ */
 
@@ -715,13 +786,13 @@
     if (!actionEl) return;
     var action = actionEl.getAttribute("data-action");
 
-    if (action === "start") { goTo("programs"); return; }
+    if (action === "start") { openReviewModal(); return; }
 
     if (action === "next") { validateAndAdvance(actionEl.getAttribute("data-step")); return; }
 
     if (action === "next-nav") {
       var idx = STEPS.indexOf(current);
-      if (current === "welcome") { goTo("programs"); return; }
+      if (current === "welcome") { openReviewModal(); return; }
       if (COUNTED.indexOf(current) > -1 && current !== "review") { validateAndAdvance(current); return; }
       return;
     }
