@@ -1,6 +1,6 @@
 /* ==========================================================================
-   CodePath Volunteer Registration â€” design tokens
-   Layout: single-page "stepper" experience â€” one question fills the screen,
+   CodePath Volunteer Registration — design tokens
+   Layout: single-page "stepper" experience — one question fills the screen,
    a slim progress rail tracks position, light canvas throughout (brand rule:
    anchor in white/navy/black, green used only as a deliberate accent).
    ========================================================================== */
@@ -129,7 +129,7 @@ img { max-width: 100%; }
 }
 
 /* ---------------------------------------------------------------------- */
-/* Stage â€” one screen per question                                        */
+/* Stage — one screen per question                                        */
 /* ---------------------------------------------------------------------- */
 
 .stage {
@@ -349,7 +349,7 @@ img { max-width: 100%; }
 }
 
 /* ---------------------------------------------------------------------- */
-/* General Resources & Support â€” a row of direct-link pills               */
+/* General Resources & Support — a row of direct-link pills               */
 /* (from codepath.org/volunteer-resources, reskinned to match this page)  */
 /* ---------------------------------------------------------------------- */
 
@@ -369,6 +369,7 @@ img { max-width: 100%; }
   border: 1px solid var(--green);
   border-radius: 999px;
   padding: .35rem .65rem;
+  font-family: inherit;
   font-size: .62rem;
   font-weight: 700;
   letter-spacing: .03em;
@@ -376,6 +377,7 @@ img { max-width: 100%; }
   color: var(--green-ink);
   text-decoration: none;
   background: var(--white);
+  cursor: pointer;
   transition: background .12s ease, color .12s ease, border-color .12s ease;
 }
 .resource-pill:hover {
@@ -422,7 +424,7 @@ img { max-width: 100%; }
 .btn-primary:hover { background: var(--periwinkle-ink); }
 
 /* The welcome screen's CTA, styled as a compact green pill per the
-   approved mockup â€” the rest of the flow keeps the brand's standard
+   approved mockup — the rest of the flow keeps the brand's standard
    periwinkle CTA treatment. */
 .btn-cta-green {
   background: var(--green);
@@ -526,7 +528,7 @@ img { max-width: 100%; }
   color: var(--white);
 }
 
-/* A program the sheet marks "Closed" â€” visible, but not selectable. */
+/* A program the sheet marks "Closed" — visible, but not selectable. */
 .choice.is-closed label {
   cursor: not-allowed;
   opacity: .55;
@@ -709,28 +711,6 @@ img { max-width: 100%; }
   text-decoration: underline;
   cursor: pointer;
   margin-top: .2rem;
-}
-
-
-
-
-.resource-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: .3rem;
-  border: 1px solid var(--green);
-  border-radius: 999px;
-  padding: .35rem .65rem;
-  font-family: inherit;
-  font-size: .62rem;
-  font-weight: 700;
-  letter-spacing: .03em;
-  text-transform: uppercase;
-  color: var(--green-ink);
-  text-decoration: none;
-  background: var(--white);
-  cursor: pointer;
-  transition: background .12s ease, color .12s ease, border-color .12s ease;
 }
 
 /* ---------------------------------------------------------------------- */
