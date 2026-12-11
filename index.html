@@ -50,6 +50,12 @@
                live from the "Page 1" tab of the Google Sheet (see gas/Code.gs). -->
         </div>
 
+        <!-- The actual checkboxes that track program selection now live only
+             here (hidden) — the welcome cards above toggle them directly.
+             They used to double as the visible "Programs" step, but that step
+             now shows the Page 2 sheet-driven question instead. -->
+        <div id="program-choice-list" hidden></div>
+
         <div class="welcome-cta-row">
           <button class="btn btn-primary btn-cta-green" type="button" id="welcome-cta" data-action="start" disabled>Register to Volunteer</button>
         </div>
@@ -74,15 +80,15 @@
     </section>
 
     <!-- =========================================================== -->
-    <!-- Screen 1 — Program selection                                 -->
+    <!-- Screen 1 — Additional question (sheet-driven, "Page 2" tab)   -->
     <!-- =========================================================== -->
     <section class="screen" data-screen="programs" aria-labelledby="q-programs-title">
-      <p class="eyebrow"><span class="badge">1</span> Programs</p>
-      <h2 class="q-title" id="q-programs-title">Which Fall 2026 opportunity would you like to join?</h2>
-      <p class="q-sub">Choose all that apply — you can sign up for one week or both.</p>
+      <p class="eyebrow"><span class="badge">1</span> Question</p>
+      <h2 class="q-title" id="q-programs-title">Loading…</h2>
 
-      <div class="choice-list" role="group" aria-labelledby="q-programs-title" id="program-choice-list">
-        <!-- Rendered by js/register.js, mirroring the welcome-screen program cards. -->
+      <div class="choice-list" role="radiogroup" aria-labelledby="q-programs-title" id="page2-choice-list">
+        <!-- Rendered by js/register.js — question (A2) and options (B2:B) come
+             live from the "Page 2" tab of the Google Sheet (see gas/Code.gs). -->
       </div>
 
       <span class="field-error" id="err-programs" role="alert"></span>
@@ -267,7 +273,7 @@
   </div>
 
   <footer class="app-footer">
-    <span>Codepath.org</span>
+    <span>CodePath.org · a 501(c)(3) nonprofit</span>
     <span>volunteer@codepath.org</span>
   </footer>
 </div>
