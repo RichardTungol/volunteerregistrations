@@ -237,8 +237,37 @@
 
   </main>
 
+  <!-- ================================================================= -->
+  <!-- Selection review pop-up — shown when "Register to Volunteer" is   -->
+  <!-- clicked on the welcome screen, before moving on to the Programs   -->
+  <!-- step.                                                              -->
+  <!-- ================================================================= -->
+  <div class="modal-overlay" id="review-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+      <button type="button" class="modal-close" id="review-modal-close" aria-label="Close">×</button>
+      <h2 class="modal-title" id="review-modal-title">Thank you for selecting your event(s)! 🎉</h2>
+      <p class="modal-sub">Please take a moment to review your selections below.</p>
+
+      <ul class="modal-review-list" id="review-modal-list">
+        <!-- populated by js/register.js from the checked program cards -->
+      </ul>
+
+      <ul class="modal-notes">
+        <li>Want to add or remove an event? Simply cancel this prompt and update your selections.</li>
+        <li>Happy with your selections? You're all set to proceed with registration!</li>
+      </ul>
+
+      <p class="modal-footnote">Once you've reviewed everything, click <strong>Proceed to Register</strong> to continue.</p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="review-modal-edit">Edit selections</button>
+        <button type="button" class="btn btn-primary" id="review-modal-proceed">Proceed to Register</button>
+      </div>
+    </div>
+  </div>
+
   <footer class="app-footer">
-    <span>CodePath.org</span>
+    <span>CodePath.org · a 501(c)(3) nonprofit</span>
     <span>volunteer@codepath.org</span>
   </footer>
 </div>
