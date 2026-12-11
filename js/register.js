@@ -642,7 +642,6 @@
       .catch(function () { /* offline, blocked, or not deployed yet — keep showing the last known content */ });
   }
 
-
   /* ------------------------------------------------------------------ */
   /* "Email support" pill — shows the address instead of trying to open  */
   /* a mail app (mailto: links don't reliably open anything for every    */
@@ -667,10 +666,6 @@
     });
   }
 
-
-
-
-   
   /* ------------------------------------------------------------------ */
   /* Event wiring                                                        */
   /* ------------------------------------------------------------------ */
