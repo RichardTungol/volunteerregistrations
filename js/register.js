@@ -51,13 +51,14 @@
   /* Step order + state                                                  */
   /* ------------------------------------------------------------------ */
 
-  var STEPS = ["welcome", "programs", "first-name", "last-name", "email", "slots", "zoom", "review", "done"];
+  var STEPS = ["welcome", "programs", "page3email", "first-name", "last-name", "email", "slots", "zoom", "review", "done"];
   // Steps that count toward the visible "Step X of Y" / progress bar.
-  var COUNTED = ["programs", "first-name", "last-name", "email", "slots", "zoom", "review"];
+  var COUNTED = ["programs", "page3email", "first-name", "last-name", "email", "slots", "zoom", "review"];
 
   var state = {
     programs: [],          // ["resume", "mentorship"]
     page2Answer: "",        // the chosen option from the "Page 2" sheet question
+    page3Email: "",         // the email address collected on the "Page 3" sheet question
     firstName: "",
     lastName: "",
     email: "",
@@ -173,6 +174,16 @@
       }
       setError("err-programs", "");
       state.page2Answer = chosen.value;
+      goTo("page3email");
+      return;
+    }
+
+    if (step === "page3email") {
+      var page3Val = document.getElementById("page3-email").value.trim();
+      var page3Ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(page3Val);
+      if (!page3Ok) { setError("err-page3email", "Please enter a valid email address."); return; }
+      setError("err-page3email", "");
+      state.page3Email = page3Val;
       goTo("first-name");
       return;
     }
@@ -325,6 +336,7 @@
     var rows = [];
     rows.push(["Program(s)", state.programs.map(function (k) { return PROGRAMS[k].label; }).join(" + "), "welcome"]);
     rows.push([page2Question || "Additional question", state.page2Answer || "—", "programs"]);
+    rows.push([page3Question || "Email (additional)", state.page3Email || "—", "page3email"]);
     rows.push(["Name", state.firstName + " " + state.lastName, "first-name"]);
     rows.push(["Email", state.email, "email"]);
 
@@ -621,6 +633,24 @@
     options: ["Resume Review Week", "Mentorship Week"]
   };
 
+  var page3TitleEl = document.getElementById("q-page3-title");
+  var page3SubEl = document.getElementById("q-page3-sub");
+  var page3Question = ""; // kept for the Review screen's row label
+
+  // Renders the "Page 3" sheet-driven email question: A2 is the question
+  // text, A3 is the supporting note shown underneath it.
+  function renderPage3Content(data) {
+    if (!data) return;
+    page3Question = String(data.question || "").trim();
+    if (page3TitleEl && page3Question) page3TitleEl.textContent = page3Question;
+    if (page3SubEl) page3SubEl.textContent = data.note || "";
+  }
+
+  var DEFAULT_PAGE3 = {
+    question: "What's your email address?",
+    note: "We'll keep you posted using this email."
+  };
+
   // Parses "Mon, Oct 26 – Fri, Oct 30" into 5 weekday slot groups by reading
   // the real calendar forward from the start date (so slot dates are always
   // correct even if a sheet typo gets the weekday abbreviation wrong).
@@ -715,6 +745,7 @@
     if (data.lede && welcomeLedeEl) welcomeLedeEl.textContent = data.lede;
     applyProgramList(data.programs);
     if (data.page2 && data.page2.question) renderPage2Choices(data.page2);
+    if (data.page3 && data.page3.question) renderPage3Content(data.page3);
   }
 
   function pollSheetContent() {
@@ -859,7 +890,7 @@
 
     if (action === "restart") {
       e.preventDefault();
-      state = { programs: [], page2Answer: "", firstName: "", lastName: "", email: "", slots: {}, zoom: "", zoomAlt: "" };
+      state = { programs: [], page2Answer: "", page3Email: "", firstName: "", lastName: "", email: "", slots: {}, zoom: "", zoomAlt: "" };
       document.querySelectorAll("input[type='checkbox'], input[type='radio']").forEach(function (i) { i.checked = false; });
       document.querySelectorAll("input[type='text'], input[type='email'], textarea").forEach(function (i) { i.value = ""; });
       document.getElementById("zoom-alt-wrap").hidden = true;
@@ -899,6 +930,7 @@
   // then refresh from the network right after.
   var cachedSheetData = SHEET_WEB_APP_URL ? loadSheetCache() : null;
   renderPage2Choices(DEFAULT_PAGE2); // sane fallback, overwritten once the sheet syncs (if it includes page2)
+  renderPage3Content(DEFAULT_PAGE3); // sane fallback, overwritten once the sheet syncs (if it includes page3)
   if (cachedSheetData) {
     applySheetData(cachedSheetData);
   } else {
