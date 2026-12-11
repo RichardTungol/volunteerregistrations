@@ -299,28 +299,9 @@ img { max-width: 100%; }
   background: var(--white);
   transition: border-color .12s ease, background .12s ease;
 }
-.program-card__check::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity .12s ease;
-}
 .program-card.is-selected .program-card__check {
   border-color: var(--green);
   background: var(--green);
-}
-.program-card.is-selected .program-card__check::after {
-  opacity: 1;
-  content: "âœ“";
-  color: var(--white);
-  font-size: .78rem;
-  font-weight: 700;
-  line-height: 1.3rem;
-  text-align: center;
 }
 .program-card.is-closed {
   cursor: not-allowed;
