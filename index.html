@@ -100,10 +100,29 @@
     </section>
 
     <!-- =========================================================== -->
-    <!-- Screen 2 — First name                                        -->
+    <!-- Screen 1b — Email question (sheet-driven, "Page 3" tab)       -->
+    <!-- =========================================================== -->
+    <section class="screen" data-screen="page3email" aria-labelledby="q-page3-title">
+      <p class="eyebrow"><span class="badge">2</span> Question</p>
+      <h2 class="q-title" id="q-page3-title">Loading…</h2>
+      <p class="q-sub" id="q-page3-sub"></p>
+
+      <div class="field">
+        <input type="email" id="page3-email" name="page3Email" placeholder="you@example.com" autocomplete="email" inputmode="email">
+        <span class="field-error" id="err-page3email" role="alert"></span>
+      </div>
+
+      <div class="q-actions">
+        <button class="btn btn-primary" type="button" data-action="next" data-step="page3email">OK</button>
+        <span class="key-hint">press <kbd>Enter ↵</kbd></span>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- Screen 3 — First name                                        -->
     <!-- =========================================================== -->
     <section class="screen" data-screen="first-name" aria-labelledby="q-first-title">
-      <p class="eyebrow"><span class="badge">2</span> About you</p>
+      <p class="eyebrow"><span class="badge">3</span> About you</p>
       <h2 class="q-title" id="q-first-title">What's your first name?</h2>
       <div class="field">
         <input type="text" id="first-name" name="firstName" placeholder="Type your answer here…" autocomplete="given-name" maxlength="80">
@@ -116,10 +135,10 @@
     </section>
 
     <!-- =========================================================== -->
-    <!-- Screen 3 — Last name                                         -->
+    <!-- Screen 4 — Last name                                         -->
     <!-- =========================================================== -->
     <section class="screen" data-screen="last-name" aria-labelledby="q-last-title">
-      <p class="eyebrow"><span class="badge">3</span> About you</p>
+      <p class="eyebrow"><span class="badge">4</span> About you</p>
       <h2 class="q-title" id="q-last-title">What's your last name?</h2>
       <div class="field">
         <input type="text" id="last-name" name="lastName" placeholder="Type your answer here…" autocomplete="family-name" maxlength="80">
@@ -132,10 +151,10 @@
     </section>
 
     <!-- =========================================================== -->
-    <!-- Screen 4 — Email                                              -->
+    <!-- Screen 5 — Email                                              -->
     <!-- =========================================================== -->
     <section class="screen" data-screen="email" aria-labelledby="q-email-title">
-      <p class="eyebrow"><span class="badge">4</span> About you</p>
+      <p class="eyebrow"><span class="badge">5</span> About you</p>
       <h2 class="q-title" id="q-email-title">What's the best email to reach you?</h2>
       <p class="q-sub">We'll send your calendar holds and student matches here.</p>
       <div class="field">
@@ -149,10 +168,10 @@
     </section>
 
     <!-- =========================================================== -->
-    <!-- Screen 5 — Time slots (dynamic per selected program)          -->
+    <!-- Screen 6 — Time slots (dynamic per selected program)          -->
     <!-- =========================================================== -->
     <section class="screen" data-screen="slots" aria-labelledby="q-slots-title">
-      <p class="eyebrow"><span class="badge">5</span> Availability</p>
+      <p class="eyebrow"><span class="badge">6</span> Availability</p>
       <h2 class="q-title" id="q-slots-title">Choose the time(s) you can volunteer.</h2>
       <p class="q-sub">
         Choose between 1 and 3 slots per week you joined. Each slot is a one-hour commitment to meet two students.
@@ -174,10 +193,10 @@
     </section>
 
     <!-- =========================================================== -->
-    <!-- Screen 6 — Zoom access                                        -->
+    <!-- Screen 7 — Zoom access                                        -->
     <!-- =========================================================== -->
     <section class="screen" data-screen="zoom" aria-labelledby="q-zoom-title">
-      <p class="eyebrow"><span class="badge">6</span> Logistics</p>
+      <p class="eyebrow"><span class="badge">7</span> Logistics</p>
       <h2 class="q-title" id="q-zoom-title">Will you be able to access Zoom during your sessions?</h2>
 
       <div class="choice-list" role="radiogroup" aria-labelledby="q-zoom-title">
@@ -210,10 +229,10 @@
     </section>
 
     <!-- =========================================================== -->
-    <!-- Screen 7 — Review                                             -->
+    <!-- Screen 8 — Review                                             -->
     <!-- =========================================================== -->
     <section class="screen" data-screen="review" aria-labelledby="q-review-title">
-      <p class="eyebrow"><span class="badge">7</span> Review</p>
+      <p class="eyebrow"><span class="badge">8</span> Review</p>
       <h2 class="q-title" id="q-review-title">Check your answers.</h2>
       <p class="q-sub">Tap "Edit" next to anything you'd like to change.</p>
 
@@ -227,7 +246,7 @@
     </section>
 
     <!-- =========================================================== -->
-    <!-- Screen 8 — Confirmation                                       -->
+    <!-- Screen 9 — Confirmation                                       -->
     <!-- =========================================================== -->
     <section class="screen" data-screen="done" aria-labelledby="q-done-title">
       <div class="confirm">
