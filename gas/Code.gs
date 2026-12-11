@@ -24,6 +24,8 @@
  *     row 3 = title
  *     row 4 = date range (e.g. "Mon, Oct 26 – Fri, Oct 30")
  *     row 5 = description
+ *     row 6 = icon (optional — an emoji character, or a public image URL;
+ *             leave blank to use the site's automatic icon)
  * "Remove" rows are dropped entirely; "Closed" rows still show on the
  * site but can't be selected; "Open"/"Waitlist" are selectable.
  */
@@ -99,9 +101,9 @@ function getPageContent_() {
     var headline = String(sheet.getRange('A2').getValue() || '').trim();
     var lede = String(sheet.getRange('B2').getValue() || '').trim();
 
-    // D2:J5 — 4 rows (status, title, date, description) x 7 columns (D..J).
-    var grid = sheet.getRange(2, 4, 4, 7).getValues();
-    var statusRow = grid[0], titleRow = grid[1], dateRow = grid[2], descRow = grid[3];
+    // D2:J6 — 5 rows (status, title, date, description, icon) x 7 columns (D..J).
+    var grid = sheet.getRange(2, 4, 5, 7).getValues();
+    var statusRow = grid[0], titleRow = grid[1], dateRow = grid[2], descRow = grid[3], iconRow = grid[4];
 
     var usedKeys = {};
     var programs = [];
@@ -122,7 +124,8 @@ function getPageContent_() {
         status: status,
         title: title,
         date: String(dateRow[col] || '').trim(),
-        description: String(descRow[col] || '').trim()
+        description: String(descRow[col] || '').trim(),
+        icon: String(iconRow[col] || '').trim()
       });
     }
 
