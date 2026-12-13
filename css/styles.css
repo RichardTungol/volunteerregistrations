@@ -195,6 +195,13 @@ img { max-width: 100%; }
   max-width: 54ch;
   margin: 0 0 1.75rem;
 }
+.q-sub a,
+.confirm .q-sub a {
+  color: var(--green-ink);
+  text-decoration: underline;
+  opacity: 1;
+}
+.q-sub a:hover { color: var(--green); }
 
 .q-note {
   font-size: .85rem;
