@@ -1,278 +1,1073 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CodePath Volunteer Registration</title>
-<meta name="description" content="Register to volunteer with CodePath for Fall 2026 — Resume Review Week and Mentorship Week.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css">
-</head>
-<body>
+/* ==========================================================================
+   CodePath Volunteer Registration — design tokens
+   Layout: single-page "stepper" experience — one question fills the screen,
+   a slim progress rail tracks position, light canvas throughout (brand rule:
+   anchor in white/navy/black, green used only as a deliberate accent).
+   ========================================================================== */
 
-<div class="app">
+:root {
+  /* color */
+  --navy: #1B1C57;
+  --navy-deep: #062F54;
+  --green: #00C385;
+  --green-ink: #00794F;
+  --green-deep: #0E4430;
+  --periwinkle: #4F5DFF;
+  --periwinkle-ink: #333FD6;
+  --white: #FFFFFF;
+  --ink: #000000;
+  --paper: #FCFCFA;
+  --mist: #EFF1F6;
+  --line: #D8DBE6;
+  --danger: #D23B3B;
 
-  <!-- ============================================================= -->
-  <!-- Top bar: wordmark + progress                                   -->
-  <!-- ============================================================= -->
-  <header class="topbar">
-    <a class="wordmark wordmark--boxed" href="#" data-action="restart" aria-label="CodePath, back to start">
-      CODEPATH<span class="accent">*</span>ORG
-    </a>
-  </header>
+  /* type */
+  --font-display: 'Space Mono', 'PP Neue Machina', 'IBM Plex Mono', monospace;
+  --font-body: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
 
-  <main class="stage" id="stage">
+  /* scale */
+  --step: 0;
+}
 
-    <!-- =========================================================== -->
-    <!-- Screen 0 — Welcome                                           -->
-    <!-- =========================================================== -->
-    <section class="screen is-active" data-screen="welcome" aria-labelledby="welcome-title">
+* { box-sizing: border-box; }
 
-      <!-- Full-bleed hero band -->
-      <div class="hero-band">
-        <div class="hero-band__inner">
-          <h1 class="welcome-title" id="welcome-title">Register to volunteer this fall.</h1>
-          <p class="welcome-lede" id="welcome-lede">
-            Thank you for supporting CodePath students this Fall. Our volunteer programs connect you 1:1 with students who rarely get this kind of access anywhere else.
-          </p>
-        </div>
-      </div>
+html, body {
+  height: 100%;
+  overflow-x: hidden; /* the hero band's 100vw full-bleed trick can be 1 scrollbar-width too wide otherwise */
+}
 
-      <div class="welcome-body">
-        <div class="program-list" id="program-list" role="group" aria-label="Choose the week(s) you want to volunteer for">
-          <!-- Rendered by js/register.js — from the built-in default list, then kept
-               live from the "Page 1" tab of the Google Sheet (see gas/Code.gs). -->
-        </div>
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--navy);
+  font-family: var(--font-body);
+  font-weight: 300;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
 
-        <!-- The actual checkboxes that track program selection now live only
-             here (hidden) — the welcome cards above toggle them directly.
-             They used to double as the visible "Programs" step, but that step
-             now shows the Page 2 sheet-driven question instead. -->
-        <div id="program-choice-list" hidden></div>
+a { color: inherit; }
 
-        <div class="welcome-cta-row">
-          <button class="btn btn-primary btn-cta-green" type="button" id="welcome-cta" data-action="start" disabled>Register to Volunteer</button>
-        </div>
-        <p class="time-estimate" id="welcome-cta-hint">Select at least one week to continue</p>
+img { max-width: 100%; }
 
-        <!-- ===================================================== -->
-        <!-- General Resources & Support — from codepath.org/      -->
-        <!-- volunteer-resources, reskinned to match this page.     -->
-        <!-- ===================================================== -->
-        <div class="resources-row" aria-label="General resources and support">
-          <a class="resource-pill" href="https://go.codepath.org/vw-cancel-session" target="_blank" rel="noopener">
-            <span aria-hidden="true">🗓️</span> Cancel your session
-          </a>
-          <a class="resource-pill" href="https://go.codepath.org/vw-noshow-session" target="_blank" rel="noopener">
-            <span aria-hidden="true">⚠️</span> Report a no-show
-          </a>
-          <button class="resource-pill" type="button" id="email-support-pill" data-email="volunteer@codepath.org">
-            <span aria-hidden="true">📧</span> <span id="email-support-label">Email support</span>
-          </button>
-        </div>
-      </div>
-    </section>
+[hidden] { display: none !important; }
 
-    <!-- =========================================================== -->
-    <!-- Generic question screen — reused for every column A–Q of the  -->
-    <!-- "Questions" sheet tab. Its body is swapped at runtime by       -->
-    <!-- js/register.js depending on the question's type (single-      -->
-    <!-- choice, multi-select, free text, email, or LinkedIn).          -->
-    <!-- =========================================================== -->
-    <section class="screen" data-screen="q" aria-labelledby="q-title">
-      <p class="eyebrow"><span class="badge" id="q-badge">•</span> Question</p>
-      <h2 class="q-title" id="q-title">Loading…</h2>
-      <p class="q-sub" id="q-sub" hidden></p>
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 
-      <div id="q-body"><!-- rendered by js/register.js: choice-list / checkbox list / input --></div>
+/* ---------------------------------------------------------------------- */
+/* Shell                                                                   */
+/* ---------------------------------------------------------------------- */
 
-      <p class="q-note" id="q-linkedin-skip" hidden>
-        <button class="btn btn-ghost btn-small" type="button" data-action="skip-linkedin">I don't have a LinkedIn profile</button>
-      </p>
+.app {
+  max-width: 1040px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
 
-      <span class="field-error" id="err-q" role="alert"></span>
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 0;
+  background: var(--paper);
+}
 
-      <div class="q-actions">
-        <button class="btn btn-primary btn-advance" type="button" id="q-next-btn" data-action="q-next">OK</button>
-        <span class="key-hint">press <kbd>Enter ↵</kbd></span>
-      </div>
-    </section>
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  color: var(--navy);
+  line-height: 1;
+}
+.wordmark .accent { color: var(--green); }
 
-    <!-- =========================================================== -->
-    <!-- Time slots — ONE screen per selected program, shown one at a  -->
-    <!-- time (never all programs at once). Instructions come from     -->
-    <!-- Page 1 row 8 for that program's column; the actual slot       -->
-    <!-- options come from Page 1 row 10 downward for that column.     -->
-    <!-- =========================================================== -->
-    <section class="screen" data-screen="slots" aria-labelledby="q-slots-title">
-      <p class="eyebrow"><span class="badge" id="slots-badge">•</span> Availability</p>
-      <h2 class="q-title" id="q-slots-title">Choose the time(s) you can volunteer.</h2>
-      <p class="q-sub" id="q-slots-sub">
-        Choose between 1 and 3 times. Each slot is a one-hour commitment to meet two students.
-      </p>
+.wordmark--boxed {
+  border: 1.5px solid var(--navy);
+  border-radius: 8px;
+  padding: .4rem .7rem;
+  font-size: .85rem;
+}
 
-      <div class="slot-grid" id="slot-options"><!-- populated by register.js, one program's options at a time --></div>
 
-      <span class="field-error" id="err-slots" role="alert"></span>
+/* ---------------------------------------------------------------------- */
+/* Stage — one screen per question                                        */
+/* ---------------------------------------------------------------------- */
 
-      <p class="q-note">
-        We'll send calendar holds for the times you select. About one week before the event, we'll send your student matches, their resumes, and everything you need to prepare.
-      </p>
+/* Every screen — questions, time slots, review, and the three ending
+   screens alike — is vertically centered in the space between the topbar
+   and footer, rather than sitting flush at the top with empty room below.
+   Equal top/bottom padding keeps that centering true on any screen height.
+   A screen taller than the available space (a long multi-option question,
+   say) simply grows from its own centered position — flex only centers
+   when there's slack to center within, so nothing gets clipped. */
+.stage {
+  flex: 1;
+  position: relative;
+  padding-block: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
 
-      <div class="q-actions">
-        <button class="btn btn-primary btn-advance" type="button" data-action="slots-next">OK</button>
-        <span class="key-hint">press <kbd>Enter ↵</kbd></span>
-      </div>
-    </section>
+.screen {
+  display: none;
+  animation: rise .4s ease both;
+}
+.screen.is-active { display: block; }
 
-    <!-- =========================================================== -->
-    <!-- Review your time-slot selections before moving on              -->
-    <!-- =========================================================== -->
-    <section class="screen" data-screen="slotreview" aria-labelledby="q-slotreview-title">
-      <p class="eyebrow"><span class="badge">•</span> Review</p>
-      <h2 class="q-title" id="q-slotreview-title">Review the times you selected.</h2>
-      <p class="q-sub">Tap "Edit" to go back and change a week's times.</p>
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen { animation: none; }
+}
 
-      <dl class="review-list" id="slotreview-list"><!-- populated by register.js --></dl>
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: .72rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--green-ink);
+  margin: 0 0 1rem;
+}
+.eyebrow .badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+  font-size: .75rem;
+}
 
-      <div class="q-actions">
-        <button class="btn btn-primary btn-advance" type="button" data-action="next" data-step="slotreview">Confirm and continue</button>
-      </div>
-    </section>
+/* Every question screen's title and note (qA–qR, the time-slot screens,
+   and slot review) share these two rules — widened and sized up the same
+   way Ending Screen 1 was: the ch-based caps below used to stop the text
+   well short of the available width even on a wide desktop screen, and the
+   note text in particular read small next to the question above it. */
+.q-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--navy-deep);
+  font-size: clamp(1.6rem, 2.8vw + .6rem, 2.6rem);
+  line-height: 1.24;
+  text-wrap: balance;
+  margin: 0 0 .7rem;
+  max-width: none;
+}
 
-    <!-- =========================================================== -->
-    <!-- Ending Screen 1 (sheet-driven) — shown after a successful,    -->
-    <!-- US-based registration (the Q column's submit button).          -->
-    <!-- =========================================================== -->
-    <section class="screen" data-screen="ending1" aria-labelledby="ending1-title">
-      <div class="confirm">
-        <div class="confirm-icon" aria-hidden="true">✓</div>
-        <p class="eyebrow">All set</p>
-        <h2 class="q-title" id="ending1-title">Loading…</h2>
-        <div class="q-sub" id="ending1-message"></div>
-      </div>
-    </section>
+.q-sub {
+  font-size: 1.15rem;
+  font-weight: 300;
+  color: var(--navy);
+  opacity: .75;
+  max-width: none;
+  line-height: 1.55;
+  margin: 0 0 1.75rem;
+}
+.q-sub a,
+.confirm .q-sub a {
+  color: var(--green-ink);
+  text-decoration: underline;
+  opacity: 1;
+}
+.q-sub a:hover { color: var(--green); }
 
-    <!-- =========================================================== -->
-    <!-- Ending Screen 2 (sheet-driven) — shown to anyone NOT based in -->
-    <!-- the United States, with an optional email field.                -->
-    <!-- =========================================================== -->
-    <section class="screen" data-screen="ending2" aria-labelledby="ending2-title">
-      <div class="confirm">
-        <h2 class="q-title" id="ending2-title">Loading…</h2>
-        <div class="q-sub" id="ending2-message"></div>
+/* A confirmation message (Ending Screen 1/2/3) can hold several sheet-
+   written paragraphs, each rendered as its own <p> inside the .q-sub div,
+   with **double-asterisk** spans bolded — see formatEndingMessageHtml(). */
+.q-sub p {
+  margin: 0 0 1em;
+}
+.q-sub p:last-child {
+  margin-bottom: 0;
+}
+.q-sub strong {
+  color: var(--navy-deep);
+  font-weight: 600;
+  opacity: 1;
+}
 
-        <div class="field">
-          <input type="email" id="ending2-email" placeholder="you@example.com (optional)" autocomplete="email" inputmode="email">
-        </div>
+.q-note {
+  font-size: 1rem;
+  color: var(--navy);
+  opacity: .6;
+  max-width: none;
+  line-height: 1.55;
+  margin: 1.25rem 0 0;
+}
 
-        <button class="btn btn-primary btn-advance" type="button" id="ending2-next-btn" data-action="next" data-step="ending2">Next</button>
-      </div>
-    </section>
+/* ---------------------------------------------------------------------- */
+/* Welcome screen                                                          */
+/* ---------------------------------------------------------------------- */
 
-    <!-- =========================================================== -->
-    <!-- Ending Screen 3 (sheet-driven, "Ending Screen 3" tab) —       -->
-    <!-- terminal screen reached after Ending Screen 2.                 -->
-    <!-- =========================================================== -->
-    <section class="screen" data-screen="ending3" aria-labelledby="ending3-title">
-      <div class="confirm">
-        <h2 class="q-title" id="ending3-title">Loading…</h2>
-        <div class="q-sub" id="ending3-message"></div>
-      </div>
-    </section>
+/* Full-bleed color band: breaks out of .app's centered max-width to span
+   the full viewport, independent of its parent's width. */
+.hero-band {
+  width: 100vw;
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  overflow: hidden;
+  background:
+    radial-gradient(900px circle at 10% 0%, rgba(79, 93, 255, .32), transparent 55%),
+    radial-gradient(900px circle at 92% 8%, rgba(178, 67, 255, .32), transparent 55%),
+    linear-gradient(120deg, #1B1C57 0%, #123F4B 32%, #136E60 52%, #0F4A44 72%, #241A52 100%);
+  color: var(--white);
+}
 
-  </main>
+/* Decorative dot-wave: an original monochrome motif in the spirit of the
+   flowing dotted wave on codepath.org's own homepage hero, redrawn here
+   rather than copied. Sits behind the headline/lede, right-aligned into
+   the open area of the band, at low opacity so it reads as a quiet
+   texture rather than competing with the text. */
+.hero-wave {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(62%, 760px);
+  opacity: .16;
+  pointer-events: none;
+  z-index: 1;
+}
 
-  <!-- ================================================================= -->
-  <!-- Selection review pop-up — shown when "Register to Volunteer" is   -->
-  <!-- clicked on the welcome screen, before moving on to the Programs   -->
-  <!-- step.                                                              -->
-  <!-- ================================================================= -->
-  <div class="modal-overlay" id="review-modal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
-      <button type="button" class="modal-close" id="review-modal-close" aria-label="Close">×</button>
-      <h2 class="modal-title" id="review-modal-title">Thank you for selecting your event(s)! 🎉</h2>
-      <p class="modal-sub">Please take a moment to review your selections below.</p>
+.hero-wave svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
 
-      <ul class="modal-review-list" id="review-modal-list">
-        <!-- populated by js/register.js from the checked program cards -->
-      </ul>
+.hero-wave svg circle {
+  fill: var(--white);
+}
 
-      <ul class="modal-notes">
-        <li>Want to add or remove an event? Simply cancel this prompt and update your selections.</li>
-        <li>Happy with your selections? You're all set to proceed with registration!</li>
-      </ul>
+.hero-band__inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding-block: 2.25rem 2.75rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
 
-      <p class="modal-footnote">Once you've reviewed everything, click <strong>Proceed to Register</strong> to continue.</p>
+.welcome-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--white);
+  font-size: clamp(2.1rem, 5vw + .5rem, 3.4rem);
+  line-height: 1.12;
+  text-wrap: balance;
+  max-width: 16ch;
+  margin: 0 0 1.1rem;
+}
 
-      <div class="modal-actions">
-        <button type="button" class="btn btn-ghost" id="review-modal-edit">Edit selections</button>
-        <button type="button" class="btn btn-primary" id="review-modal-proceed">Proceed to Register</button>
-      </div>
-    </div>
-  </div>
+.welcome-lede {
+  font-size: 1.05rem;
+  max-width: 56ch;
+  color: var(--white);
+  opacity: .88;
+  margin: 0;
+  padding-left: 1.75rem;
+}
 
-  <!-- ================================================================= -->
-  <!-- Welcome-back pop-up — shown when the email typed at Question C     -->
-  <!-- matches a row in the "Volunteer Data" sheet tab. All fields are    -->
-  <!-- editable (once "Edit Information" is clicked) except the read-only -->
-  <!-- "events" list, if the sheet has one. Nothing here is ever written  -->
-  <!-- back to "Volunteer Data" — edits only affect this submission.      -->
-  <!-- ================================================================= -->
-  <div class="modal-overlay" id="matched-modal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="matched-modal-title">
-      <h2 class="modal-title" id="matched-modal-title">Welcome back! 👋</h2>
-      <p class="modal-sub">We found your previous volunteer participation records! Please review the information below and make any necessary updates before proceeding with registration.</p>
+.welcome-body {
+  padding-top: 2rem;
+}
 
-      <dl class="profile-fields" id="matched-profile-fields"><!-- populated by register.js --></dl>
+.program-list {
+  display: grid;
+  gap: 1rem;
+  margin: 0 0 1.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
 
-      <p class="field-error" id="err-matched"></p>
+.program-card {
+  position: relative;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 1.1rem 1.25rem;
+  background: var(--white);
+  cursor: pointer;
+  user-select: none;
+  transition: border-color .12s ease, box-shadow .12s ease, background .12s ease;
+}
+.program-card:hover {
+  border-color: var(--green);
+}
+.program-card:focus-visible {
+  outline: 3px solid var(--green-ink);
+  outline-offset: 2px;
+}
+.program-card.is-selected {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 7%, var(--white));
+  box-shadow: 0 10px 24px -18px rgba(0, 195, 133, .55);
+}
+.program-card__check {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.1rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--white);
+  transition: border-color .12s ease, background .12s ease;
+}
+.program-card.is-selected .program-card__check {
+  border-color: var(--green);
+  background: var(--green);
+}
+.program-card.is-closed {
+  cursor: not-allowed;
+  opacity: .55;
+}
+.program-card.is-closed:hover { border-color: var(--line); }
+.program-card__icon {
+  width: 2.1rem; height: 2.1rem;
+  border-radius: 8px;
+  background: var(--mist);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: .75rem;
+  font-size: 1.05rem;
+  overflow: hidden;
+}
+.program-card__icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.program-card h3 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1rem;
+  margin: 0 0 .3rem;
+  color: var(--navy-deep);
+}
+.program-card .when {
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--green-ink);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  margin: 0 0 .5rem;
+}
+.program-card p {
+  font-size: .88rem;
+  opacity: .75;
+  margin: 0;
+}
 
-      <div class="modal-actions">
-        <button type="button" class="btn btn-ghost" id="matched-edit-btn">Edit Information</button>
-        <button type="button" class="btn btn-primary" id="matched-proceed-btn">Proceed to Registration</button>
-      </div>
-    </div>
-  </div>
+.welcome-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 0 0 .6rem;
+}
 
-  <!-- ================================================================= -->
-  <!-- Unmatched-email pop-up — shown when the email at Question C isn't  -->
-  <!-- found in "Volunteer Data".                                          -->
-  <!-- ================================================================= -->
-  <div class="modal-overlay" id="unmatched-modal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="unmatched-modal-title">
-      <h2 class="modal-title" id="unmatched-modal-title">We couldn't find a match</h2>
-      <p class="modal-sub">
-        We couldn't find any previous volunteering records for that email address. If you've volunteered with
-        CodePath using a different email address, enter it below. If this is the email address you've always
-        used, you can continue with your registration.
-      </p>
+.time-estimate {
+  font-size: .8rem;
+  opacity: .5;
+  margin: 0 0 2.25rem;
+}
 
-      <div class="field">
-        <input type="email" id="unmatched-retry-email" placeholder="A different email address (optional)" autocomplete="email" inputmode="email">
-      </div>
+/* ---------------------------------------------------------------------- */
+/* General Resources & Support — a row of direct-link pills               */
+/* (from codepath.org/volunteer-resources, reskinned to match this page)  */
+/* ---------------------------------------------------------------------- */
 
-      <div class="modal-actions">
-        <button type="button" class="btn btn-ghost" id="unmatched-retry-btn">Try this email</button>
-        <button type="button" class="btn btn-primary" id="unmatched-continue-btn">Proceed to register with this email</button>
-      </div>
-    </div>
-  </div>
+.resources-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .45rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
 
-  <footer class="app-footer">
-    <span>CodePath.org</span>
-    <span>volunteer@codepath.org</span>
-  </footer>
-</div>
+.resource-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  border: 1px solid var(--green);
+  border-radius: 999px;
+  padding: .35rem .65rem;
+  font-family: inherit;
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  color: var(--green-ink);
+  text-decoration: none;
+  background: var(--white);
+  cursor: pointer;
+  transition: background .12s ease, color .12s ease, border-color .12s ease;
+}
+.resource-pill:hover {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--white);
+}
+.resource-pill:focus-visible {
+  outline: 3px solid var(--green-ink);
+  outline-offset: 2px;
+}
 
-<!-- floating desktop back/forward rail -->
-<nav class="step-nav" aria-label="Step navigation">
-  <button type="button" data-action="prev" aria-label="Previous question">↑</button>
-  <button type="button" data-action="next-nav" aria-label="Next question">↓</button>
-</nav>
+/* ---------------------------------------------------------------------- */
+/* Buttons                                                                 */
+/* ---------------------------------------------------------------------- */
 
-<script src="js/register.js"></script>
-</body>
-</html>
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  border: none;
+  border-radius: 10px;
+  padding: .85rem 1.6rem;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: .95rem;
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 3px solid var(--green-ink); outline-offset: 2px; }
+.btn:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.btn-primary {
+  background: var(--green);
+  color: var(--white);
+  box-shadow: 0 10px 24px -14px rgba(0, 195, 133, .6);
+}
+.btn-primary:hover { background: var(--green-ink); }
+
+/* The welcome screen's CTA, styled as a compact green pill per the
+   approved mockup — every other button in the flow uses the same green. */
+.btn-cta-green {
+  background: var(--green);
+  color: var(--white);
+  border-radius: 999px;
+  padding: .65rem 1.4rem;
+  font-size: .9rem;
+  box-shadow: 0 10px 24px -14px rgba(0, 195, 133, .6);
+}
+.btn-cta-green:hover { background: var(--green-ink); }
+.btn-primary:disabled {
+  background: var(--line);
+  color: #8991A8;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--green-ink);
+  border: 1px solid var(--green);
+}
+.btn-ghost:hover { border-color: var(--green-ink); background: color-mix(in srgb, var(--green) 8%, var(--white)); }
+
+.btn-text {
+  background: none;
+  border: none;
+  color: var(--green-ink);
+  opacity: .75;
+  font-size: .85rem;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: .4rem;
+}
+.btn-text:hover { opacity: 1; }
+
+.btn-small {
+  padding: .5rem .9rem;
+  font-size: .85rem;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Welcome-back profile fields (matched-volunteer pop-up)                  */
+/* ---------------------------------------------------------------------- */
+
+.profile-fields {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  max-height: 50vh;
+  overflow-y: auto;
+  margin: 0 0 1rem;
+  padding-right: .25rem;
+}
+.profile-field-row {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+}
+.profile-field-row label {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--navy);
+  opacity: .75;
+}
+.profile-field-row input[type="text"],
+.profile-field-row input[type="email"],
+.profile-field-row select.select-input {
+  width: 100%;
+  padding: .6rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  background: var(--white);
+  appearance: auto;
+  cursor: pointer;
+}
+.profile-field-row input:disabled {
+  background: color-mix(in srgb, var(--line) 35%, var(--white));
+  color: var(--navy);
+  opacity: .85;
+}
+.profile-field-row select.select-input option[value=""] { color: #B7BBD0; }
+.profile-field-row .profile-events-list {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.profile-field-row .profile-events-list li { font-size: .9rem; }
+
+/* ---------------------------------------------------------------------- */
+/* Choice controls (checkbox / radio "pill" cards)                        */
+/* ---------------------------------------------------------------------- */
+
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: .7rem;
+  max-width: 640px;
+  margin: 0 0 .5rem;
+}
+
+.choice-grid {
+  display: grid;
+  gap: .7rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  max-width: 820px;
+  margin: 0 0 .5rem;
+}
+
+.choice {
+  position: relative;
+}
+.choice input {
+  position: absolute;
+  opacity: 0;
+  width: 1px; height: 1px;
+}
+
+.choice label {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: .95rem 1.1rem;
+  background: var(--white);
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+.choice label:hover { border-color: var(--navy); }
+
+.choice input:checked + label {
+  border-color: var(--green);
+  background: #EAFBF5;
+}
+.choice input:focus-visible + label {
+  outline: 3px solid var(--green-ink);
+  outline-offset: 2px;
+}
+
+.choice-mark {
+  flex: none;
+  width: 1.9rem; height: 1.9rem;
+  border-radius: 8px;
+  background: var(--mist);
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: .78rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.choice input:checked + label .choice-mark {
+  background: var(--green);
+  color: var(--white);
+}
+
+/* A program the sheet marks "Closed" — visible, but not selectable. */
+.choice.is-closed label {
+  cursor: not-allowed;
+  opacity: .55;
+}
+.choice.is-closed label:hover { border-color: var(--line); }
+
+/* An option ruled out because an exclusive choice (e.g. "Not listed") is
+   checked elsewhere in the same multi-select group. */
+.choice input:disabled + label {
+  cursor: not-allowed;
+  opacity: .55;
+}
+.choice input:disabled + label:hover { border-color: var(--line); }
+
+.status-badge {
+  display: inline-block;
+  margin-left: .5rem;
+  padding: .1rem .5rem;
+  border-radius: 999px;
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.status-badge--waitlist { background: #FFF4D6; color: #8A6500; }
+.status-badge--closed { background: var(--mist); color: var(--navy); opacity: .8; }
+
+.choice-body { flex: 1; min-width: 0; }
+.choice-title { font-weight: 600; font-size: .95rem; color: var(--navy-deep); }
+.choice-meta { font-size: .8rem; opacity: .65; margin-top: .1rem; }
+
+/* compact slot checkboxes for the schedule question */
+.slot-group + .slot-group { margin-top: 1.6rem; }
+.slot-group__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: .95rem;
+  color: var(--navy-deep);
+  margin: 0 0 .15rem;
+}
+.slot-group__sub {
+  font-size: .8rem;
+  opacity: .6;
+  margin: 0 0 .9rem;
+}
+.slot-grid {
+  display: grid;
+  gap: .55rem;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+.slot-choice label {
+  padding: .7rem .85rem;
+  border-radius: 10px;
+}
+.slot-choice .choice-title { font-size: .85rem; font-weight: 500; }
+.slot-choice .choice-mark {
+  width: 1.5rem; height: 1.5rem; font-size: .68rem;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Text inputs                                                            */
+/* ---------------------------------------------------------------------- */
+
+.field {
+  max-width: 480px;
+  margin: 0 0 .5rem;
+}
+.field input[type="text"],
+.field input[type="email"],
+.field textarea {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: var(--navy-deep);
+  border: none;
+  border-bottom: 2.5px solid var(--line);
+  background: transparent;
+  padding: .6rem .1rem;
+  outline: none;
+  transition: border-color .15s ease;
+}
+.field textarea {
+  font-size: 1rem;
+  min-height: 5.5rem;
+  resize: vertical;
+}
+.field input::placeholder,
+.field textarea::placeholder { color: #B7BBD0; }
+.field input:focus,
+.field textarea:focus { border-color: var(--green); }
+.field input:focus-visible,
+.field textarea:focus-visible { outline: none; }
+
+.field select.select-input {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: var(--navy-deep);
+  border: none;
+  border-bottom: 2.5px solid var(--line);
+  background: transparent;
+  padding: .6rem .1rem;
+  outline: none;
+  transition: border-color .15s ease;
+  appearance: auto;
+  cursor: pointer;
+}
+.field select.select-input:focus { border-color: var(--green); }
+.field select.select-input:focus-visible { outline: none; }
+.field select.select-input option[value=""] { color: #B7BBD0; }
+
+.field-error {
+  display: block;
+  color: var(--danger);
+  font-size: .82rem;
+  margin-top: .5rem;
+  min-height: 1.1em;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Nav row under each question                                            */
+/* ---------------------------------------------------------------------- */
+
+.q-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.6rem;
+  flex-wrap: wrap;
+}
+
+.key-hint {
+  font-size: .78rem;
+  opacity: .5;
+}
+.key-hint kbd {
+  font-family: var(--font-display);
+  background: var(--mist);
+  border-radius: 4px;
+  padding: .1rem .35rem;
+  font-size: .72rem;
+}
+
+/* floating back/forward rail, bottom-right (desktop convenience) */
+.step-nav {
+  position: fixed;
+  right: max(1.5rem, env(safe-area-inset-right, 0px));
+  bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  z-index: 15;
+}
+.step-nav button {
+  width: 2.4rem; height: 2.4rem;
+  border-radius: 50%;
+  border: 1px solid var(--green);
+  background: var(--white);
+  color: var(--green-ink);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.step-nav button:hover { border-color: var(--green-ink); background: color-mix(in srgb, var(--green) 8%, var(--white)); }
+.step-nav button:disabled { opacity: .3; cursor: not-allowed; }
+
+@media (max-width: 640px) {
+  .step-nav { display: none; }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Review screen                                                          */
+/* ---------------------------------------------------------------------- */
+
+.review-list {
+  border-top: 1px solid var(--line);
+  max-width: 640px;
+  margin: 0 0 1.5rem;
+}
+.review-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .9rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.review-row dt {
+  font-size: .82rem;
+  opacity: .6;
+  max-width: 40%;
+}
+.review-row dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--navy-deep);
+  text-align: right;
+  font-size: .92rem;
+}
+.review-row .edit-link {
+  display: block;
+  font-weight: 400;
+  font-size: .76rem;
+  opacity: .6;
+  text-decoration: underline;
+  cursor: pointer;
+  margin-top: .2rem;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Confirmation screen                                                     */
+/* ---------------------------------------------------------------------- */
+
+/* Ending screens 1/2/3 share this wrapper. It's centered in the available
+   width (not just left-anchored inside the page's wider centered column),
+   and sized up a step from the general body copy so the final confirmation
+   message reads clearly on a full-size laptop/desktop screen, not just on
+   a narrow phone viewport. */
+.confirm {
+  text-align: center;
+  max-width: 660px;
+  margin: 0 auto;
+}
+.confirm-icon {
+  width: 3.8rem; height: 3.8rem;
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.7rem;
+  margin: 0 auto 1.5rem;
+}
+.confirm .eyebrow {
+  justify-content: center;
+  font-size: .85rem;
+}
+.confirm .q-title {
+  margin-left: auto;
+  margin-right: auto;
+  font-size: clamp(2.1rem, 3.4vw + .9rem, 3.1rem);
+}
+.confirm .q-sub {
+  margin-left: auto;
+  margin-right: auto;
+  font-size: 1.55rem;
+  line-height: 1.6;
+  opacity: .85;
+}
+.confirm .field { margin-left: auto; margin-right: auto; }
+.confirm .field input[type="text"],
+.confirm .field input[type="email"] {
+  font-size: 1.3rem;
+  text-align: center;
+}
+.confirm .q-actions { justify-content: center; }
+
+/* Ending Screen 1 ("You're signed up!") only: left-aligned instead of
+   centered, and widened to use the space previously left empty on the
+   right of the narrow centered column — see the annotated screenshot.
+   .q-title and .q-sub both carry a ch-based max-width from the base rules
+   above (46ch / 54ch), which is what kept the paragraphs narrow even
+   after .confirm itself went full-width — overriding both to `none` here
+   is what actually lets the text run out to the page's right edge. The
+   main title and the "What happens next?" sub-heading (wrapped in
+   <strong class="ending-heading"> by ALWAYS_BOLD_PHRASES in register.js)
+   get their own larger sizes so they still read as the two anchors of the
+   screen, with the rest of the body copy a step down from those but still
+   a comfortable reading size (not the cramped size from the first pass). */
+[data-screen="ending1"] .confirm {
+  text-align: left;
+  max-width: none;
+}
+[data-screen="ending1"] .confirm-icon {
+  margin: 0 0 1.4rem;
+}
+[data-screen="ending1"] .confirm .eyebrow {
+  justify-content: flex-start;
+}
+[data-screen="ending1"] .confirm .q-title {
+  margin-left: 0;
+  margin-right: 0;
+  max-width: none;
+}
+[data-screen="ending1"] .confirm .q-sub {
+  margin-left: 0;
+  margin-right: 0;
+  max-width: none;
+  font-size: 1.18rem;
+  line-height: 1.65;
+}
+[data-screen="ending1"] .confirm .q-sub strong.ending-heading {
+  display: block;
+  font-size: 1.55rem;
+  margin: 1.2em 0 .5em;
+}
+[data-screen="ending1"] .confirm .field {
+  margin-left: 0;
+  margin-right: 0;
+}
+[data-screen="ending1"] .confirm .field input[type="text"],
+[data-screen="ending1"] .confirm .field input[type="email"] {
+  text-align: left;
+}
+[data-screen="ending1"] .confirm .q-actions {
+  justify-content: flex-start;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Footer                                                                  */
+/* ---------------------------------------------------------------------- */
+
+.app-footer {
+  padding: 1.5rem 0 2rem;
+  font-size: .78rem;
+  opacity: .5;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Selection review pop-up                                                */
+/* ---------------------------------------------------------------------- */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(27, 28, 87, .55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 50;
+}
+
+.modal-card {
+  position: relative;
+  background: var(--white);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px -20px rgba(6, 47, 84, .45);
+  padding: 2rem;
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+}
+
+.modal-close {
+  position: absolute;
+  top: .9rem;
+  right: .9rem;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--green) 12%, var(--white));
+  color: var(--green-ink);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.modal-close:hover { background: color-mix(in srgb, var(--green) 22%, var(--white)); }
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  margin: 0 1.6rem .4rem 0;
+}
+
+.modal-sub {
+  margin: 0 0 1.1rem;
+  opacity: .75;
+  font-size: .9rem;
+}
+
+.modal-review-list {
+  list-style: none;
+  margin: 0 0 1.1rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+}
+
+.modal-review-list li {
+  display: flex;
+  flex-direction: column;
+  gap: .1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: .7rem .9rem;
+}
+
+.modal-review-list .modal-review-title {
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.modal-review-list .modal-review-date {
+  font-size: .78rem;
+  opacity: .65;
+}
+
+.modal-notes {
+  margin: 0 0 1rem;
+  padding-left: 1.1rem;
+  font-size: .85rem;
+  opacity: .85;
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+}
+
+.modal-footnote {
+  font-size: .85rem;
+  margin: 0 0 1.4rem;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: .7rem;
+  flex-wrap: wrap;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Small screens                                                          */
+/* ---------------------------------------------------------------------- */
+
+@media (max-width: 480px) {
+  .q-title { max-width: none; }
+  .welcome-title { max-width: none; }
+  .welcome-lede { padding-left: 0; }
+  .modal-actions { flex-direction: column-reverse; }
+  .modal-actions .btn { width: 100%; justify-content: center; }
+}
