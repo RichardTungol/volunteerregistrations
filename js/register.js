@@ -26,7 +26,7 @@
 
   var QTYPE = {
     A: "single", B: "single", C: "email", D: "text", E: "text",
-    F: "single", G: "text", H: "single", I: "text", J: "linkedin",
+    F: "dropdown", G: "text", H: "single", I: "text", J: "linkedin",
     K: "single", L: "text", M: "single", N: "single", O: "text", P: "multi", Q: "single"
   };
 
@@ -40,7 +40,7 @@
     C: { question: "What is your email address?", note: "We'll use this to check for a previous volunteer profile.", options: [] },
     D: { question: "What's your first name?", note: "", options: [] },
     E: { question: "What's your last name?", note: "", options: [] },
-    F: { question: "What company do you work for?", note: "", options: ["Capital One", "Other"] },
+    F: { question: "What is the name of your current or most recent employer?", note: "", options: ["Capital One", "Other"] },
     G: { question: "Please specify your company.", note: "", options: [] },
     H: { question: "Would you like to be matched with a Capital One–sponsored session?", note: "", options: ["Yes", "No"] },
     I: { question: "What's your job title?", note: "", options: [] },
@@ -281,6 +281,32 @@
       return;
     }
 
+    if (type === "dropdown") {
+      var dropdownOpts = (q.options && q.options.length) ? q.options : (DEFAULT_QUESTIONS[letter] ? DEFAULT_QUESTIONS[letter].options : []);
+      qBodyEl.innerHTML = "";
+      var dField = document.createElement("div");
+      dField.className = "field";
+      var select = document.createElement("select");
+      select.id = "q-input";
+      select.className = "select-input";
+      var placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Select one…";
+      placeholder.disabled = true;
+      if (!prevAnswer) placeholder.selected = true;
+      select.appendChild(placeholder);
+      dropdownOpts.forEach(function (opt) {
+        var optionEl = document.createElement("option");
+        optionEl.value = opt;
+        optionEl.textContent = opt;
+        if (prevAnswer === opt) optionEl.selected = true;
+        select.appendChild(optionEl);
+      });
+      dField.appendChild(select);
+      qBodyEl.appendChild(dField);
+      return;
+    }
+
     qBodyEl.innerHTML = "";
     var field = document.createElement("div");
     field.className = "field";
@@ -306,6 +332,10 @@
       var boxes = document.querySelectorAll("input[name='qchoice']:checked");
       if (boxes.length === 0) { setError("err-q", "Please choose at least one option."); return; }
       value = Array.prototype.slice.call(boxes).map(function (b) { return b.value; });
+    } else if (type === "dropdown") {
+      var vd = document.getElementById("q-input").value;
+      if (!vd) { setError("err-q", "Please choose an option to continue."); return; }
+      value = vd;
     } else if (type === "email") {
       var v1 = document.getElementById("q-input").value.trim();
       if (!EMAIL_RE.test(v1)) { setError("err-q", "Please enter a valid email address."); return; }
@@ -340,10 +370,16 @@
       return;
     }
     if (letter === "B") {
-      if (isYesAnswer(value)) goToNode("qD"); else goToNode("ending2");
+      if (!isYesAnswer(value)) { goToNode("ending2"); return; }
+      // First-timers confirmed to be US-based haven't given an email yet —
+      // collect it here (reusing column C's question) before moving on.
+      // Returning volunteers already gave theirs earlier, to look themselves
+      // up, so they skip straight to D.
+      goToNode(state.isFirstTime ? "qC" : "qD");
       return;
     }
     if (letter === "C") {
+      if (state.isFirstTime) { goToNode("qD"); return; } // just collected for the record — no Volunteer Data lookup for a first-timer
       doVolunteerLookup(value);
       return;
     }
