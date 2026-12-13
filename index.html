@@ -100,6 +100,28 @@
     </section>
 
     <!-- =========================================================== -->
+    <!-- Screen 1a — First-timer branch question (sheet-driven,         -->
+    <!-- "Questions" tab). Only reached if the Page 2 answer indicates  -->
+    <!-- this is the registrant's first time volunteering.              -->
+    <!-- =========================================================== -->
+    <section class="screen" data-screen="questions" aria-labelledby="q-questions-title">
+      <p class="eyebrow"><span class="badge">•</span> Question</p>
+      <h2 class="q-title" id="q-questions-title">Loading…</h2>
+
+      <div class="choice-list" role="radiogroup" aria-labelledby="q-questions-title" id="questions-choice-list">
+        <!-- Rendered by js/register.js — question (A1) and options (A2:A) come
+             live from the "Questions" tab of the Google Sheet (see gas/Code.gs). -->
+      </div>
+
+      <span class="field-error" id="err-questions" role="alert"></span>
+
+      <div class="q-actions">
+        <button class="btn btn-primary" type="button" data-action="next" data-step="questions">OK</button>
+        <span class="key-hint">press <kbd>Enter ↵</kbd></span>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
     <!-- Screen 1b — Email question (sheet-driven, "Page 3" tab)       -->
     <!-- =========================================================== -->
     <section class="screen" data-screen="page3email" aria-labelledby="q-page3-title">
@@ -257,6 +279,50 @@
           We've logged your availability. Calendar holds for your selected slots are on the way, and your student matches will follow about a week before the event.
         </p>
         <button class="btn btn-ghost" type="button" data-action="restart">Submit another response</button>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- Ending Screen 1 (sheet-driven, "Ending Screen 1" tab) —       -->
+    <!-- first-timer branch, reached when the Questions-tab answer     -->
+    <!-- isn't "Yes". Terminal: no further info is collected.           -->
+    <!-- =========================================================== -->
+    <section class="screen" data-screen="ending1" aria-labelledby="ending1-title">
+      <div class="confirm">
+        <div class="confirm-icon" aria-hidden="true">✓</div>
+        <p class="eyebrow">All set</p>
+        <h2 class="q-title" id="ending1-title">Loading…</h2>
+        <p class="q-sub" id="ending1-message"></p>
+        <button class="btn btn-ghost" type="button" data-action="restart">Start over</button>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- Ending Screen 2 (sheet-driven, "Ending Screen 2" tab) —       -->
+    <!-- first-timer branch, reached when the Questions-tab answer is  -->
+    <!-- "Yes". Leads on to Ending Screen 3.                            -->
+    <!-- =========================================================== -->
+    <section class="screen" data-screen="ending2" aria-labelledby="ending2-title">
+      <div class="confirm">
+        <div class="confirm-icon" aria-hidden="true">✓</div>
+        <p class="eyebrow">Almost there</p>
+        <h2 class="q-title" id="ending2-title">Loading…</h2>
+        <p class="q-sub" id="ending2-message"></p>
+        <button class="btn btn-primary" type="button" data-action="next" data-step="ending2">Continue</button>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- Ending Screen 3 (sheet-driven, "Ending Screen 3" tab) —       -->
+    <!-- terminal screen reached after Ending Screen 2.                 -->
+    <!-- =========================================================== -->
+    <section class="screen" data-screen="ending3" aria-labelledby="ending3-title">
+      <div class="confirm">
+        <div class="confirm-icon" aria-hidden="true">✓</div>
+        <p class="eyebrow">All set</p>
+        <h2 class="q-title" id="ending3-title">Loading…</h2>
+        <p class="q-sub" id="ending3-message"></p>
+        <button class="btn btn-ghost" type="button" data-action="restart">Start over</button>
       </div>
     </section>
 
