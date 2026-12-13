@@ -802,8 +802,18 @@
   // Phrases that are always bolded in the ending message, regardless of
   // whether the sheet editor wrapped them in **double asterisks** — case-
   // insensitive, matched as whole words/punctuation so a near-identical
-  // sentence elsewhere isn't affected.
-  var ALWAYS_BOLD_PHRASES = [/what happens next\?/gi];
+  // sentence elsewhere isn't affected. Each entry's `re` is matched against
+  // the paragraph's HTML *after* linkify (so a matched sentence that
+  // contains an email address, like the "keep an eye out" one below, has to
+  // span the <a href="mailto:...">...</a> markup rather than the plain
+  // address — [\s\S]*? bridges that gap). `className`, when set, is added
+  // to that phrase's <strong> tag so it can be styled differently in CSS
+  // (see "ending-heading" in styles.css) from an ordinary bolded sentence.
+  var ALWAYS_BOLD_PHRASES = [
+    { re: /what happens next\?/gi, className: "ending-heading" },
+    { re: /we['’]ll send calendar holds for your selected time\(s\) within three business days\.?/gi, className: null },
+    { re: /please keep an eye out for emails from[\s\S]*?add us to your contacts so important session information doesn['’]t end up in spam\.?/gi, className: null }
+  ];
 
   // Once a registration goes through, finishRegistration() records the name
   // here so that a later sheet-content poll (every 30s, see pollSheetContent)
@@ -843,8 +853,10 @@
     return paragraphs.map(function (para) {
       var html = linkify(para).replace(/\n/g, "<br>");
       html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-      ALWAYS_BOLD_PHRASES.forEach(function (re) {
-        html = html.replace(re, function (match) { return "<strong>" + match + "</strong>"; });
+      ALWAYS_BOLD_PHRASES.forEach(function (item) {
+        html = html.replace(item.re, function (match) {
+          return item.className ? '<strong class="' + item.className + '">' + match + "</strong>" : "<strong>" + match + "</strong>";
+        });
       });
       return "<p>" + html + "</p>";
     }).join("");
