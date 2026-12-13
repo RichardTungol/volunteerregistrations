@@ -829,7 +829,8 @@ img { max-width: 100%; }
 .confirm .q-sub {
   margin-left: auto;
   margin-right: auto;
-  font-size: 1.1rem;
+  font-size: 1.3rem;
+  line-height: 1.5;
   opacity: .85;
 }
 .confirm .field { margin-left: auto; margin-right: auto; }
