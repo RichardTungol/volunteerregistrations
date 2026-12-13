@@ -214,7 +214,7 @@
     // Once a registration has gone through, there's nothing to step back
     // to (and clicking ↑ there, with navHistory already cleared, would do
     // nothing anyway) — hide the whole rail rather than show dead buttons.
-    if (stepNav) stepNav.hidden = (nodeId === "ending1");
+    if (stepNav) stepNav.hidden = (nodeId === "ending1" || nodeId === "ending2" || nodeId === "ending3");
     window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
     focusFirstField(newPhysical);
     saveDraft();
