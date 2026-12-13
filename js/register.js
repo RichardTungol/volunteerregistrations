@@ -11,6 +11,7 @@
   "use strict";
 
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var LINKEDIN_RE = /^https?:\/\/([a-z]{2,3}\.)?linkedin\.com\/.+/i;
 
   /* ------------------------------------------------------------------ */
   /* Backend: paste your deployed Google Apps Script web app URL here    */
@@ -490,23 +491,82 @@
       });
   }
 
+  // Headers whose options come from the "Questions" sheet tab's own option
+  // lists (row 3 downward of that lettered column) rather than being typed
+  // freely — reusing whatever the live sheet already has for that question,
+  // so editing these two fields always offers a dropdown of the same
+  // choices a registrant picks from elsewhere in the flow.
+  var PROFILE_DROPDOWN_FIELDS = [
+    { test: /codepath alum/i, letter: "K" },
+    { test: /ethnicity/i, letter: "M" }
+  ];
+  // Headers never shown in the welcome-back pop-up (still kept in the
+  // working profile data, just not rendered as a field to edit).
+  var PROFILE_HIDDEN_FIELDS = [/participation count/i];
+
+  function findProfileHeader(profile, re) {
+    var keys = Object.keys(profile);
+    for (var i = 0; i < keys.length; i++) {
+      if (re.test(keys[i])) return keys[i];
+    }
+    return null;
+  }
+
   function renderMatchedFields() {
     matchedFieldsEl.innerHTML = "";
     Object.keys(matchedWorking.profile).forEach(function (header) {
+      if (PROFILE_HIDDEN_FIELDS.some(function (re) { return re.test(header); })) return;
+
       var row = document.createElement("div");
       row.className = "profile-field-row";
       var label = document.createElement("label");
       label.textContent = header;
       var fieldId = "profile-" + slugId(header);
       label.setAttribute("for", fieldId);
-      var input = document.createElement("input");
-      input.type = "text";
-      input.id = fieldId;
-      input.value = matchedWorking.profile[header] || "";
-      input.disabled = !matchedWorking.editing;
-      input.addEventListener("input", function () { matchedWorking.profile[header] = input.value; });
+
+      var dropdownField = matchedWorking.editing &&
+        PROFILE_DROPDOWN_FIELDS.filter(function (f) { return f.test.test(header); })[0];
+
+      var control;
+      if (dropdownField) {
+        var opts = questionData(dropdownField.letter).options || [];
+        var current = matchedWorking.profile[header] || "";
+        control = document.createElement("select");
+        control.className = "select-input";
+        control.id = fieldId;
+        var placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Select one…";
+        placeholder.disabled = true;
+        control.appendChild(placeholder);
+        var matched = false;
+        opts.forEach(function (opt) {
+          var o = document.createElement("option");
+          o.value = opt;
+          o.textContent = opt;
+          if (opt.trim().toLowerCase() === current.trim().toLowerCase()) { o.selected = true; matched = true; }
+          control.appendChild(o);
+        });
+        if (current && !matched) {
+          var custom = document.createElement("option");
+          custom.value = current;
+          custom.textContent = current;
+          custom.selected = true;
+          control.appendChild(custom);
+        }
+        placeholder.selected = !current;
+        control.addEventListener("change", function () { matchedWorking.profile[header] = control.value; });
+      } else {
+        control = document.createElement("input");
+        control.type = "text";
+        control.id = fieldId;
+        control.value = matchedWorking.profile[header] || "";
+        control.disabled = !matchedWorking.editing;
+        control.addEventListener("input", function () { matchedWorking.profile[header] = control.value; });
+      }
+
       row.appendChild(label);
-      row.appendChild(input);
+      row.appendChild(control);
       matchedFieldsEl.appendChild(row);
     });
     if (matchedWorking.eventsHeader) {
@@ -529,6 +589,13 @@
 
   function openMatchedModal(profile, eventsHeader, events) {
     matchedWorking = { profile: Object.assign({}, profile), eventsHeader: eventsHeader, events: events || [], editing: false };
+    setError("err-matched", "");
+    var titleEl = document.getElementById("matched-modal-title");
+    if (titleEl) {
+      var firstNameHeader = findProfileHeader(matchedWorking.profile, /first name/i);
+      var firstName = firstNameHeader ? String(matchedWorking.profile[firstNameHeader] || "").trim() : "";
+      titleEl.textContent = firstName ? "Welcome back, " + firstName + "! 👋" : "Welcome back! 👋";
+    }
     renderMatchedFields();
     matchedModal.hidden = false;
   }
@@ -536,11 +603,25 @@
   if (matchedEditBtn) {
     matchedEditBtn.addEventListener("click", function () {
       matchedWorking.editing = true;
+      setError("err-matched", "");
       renderMatchedFields();
     });
   }
   if (matchedProceedBtn) {
     matchedProceedBtn.addEventListener("click", function () {
+      if (matchedWorking.editing) {
+        var linkedinHeader = findProfileHeader(matchedWorking.profile, /linkedin/i);
+        if (linkedinHeader) {
+          var linkedinValue = String(matchedWorking.profile[linkedinHeader] || "").trim();
+          if (linkedinValue && !LINKEDIN_RE.test(linkedinValue)) {
+            setError("err-matched", "Please enter a valid LinkedIn profile URL (e.g. https://www.linkedin.com/in/your-name).");
+            var el = document.getElementById("profile-" + slugId(linkedinHeader));
+            if (el) el.focus();
+            return;
+          }
+        }
+      }
+      setError("err-matched", "");
       state.matchedProfile = Object.assign({}, matchedWorking.profile);
       matchedModal.hidden = true;
       goToNode("qB");
