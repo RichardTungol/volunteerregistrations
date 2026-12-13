@@ -111,6 +111,7 @@
   var progressFill = document.getElementById("progress-fill");
   var progressBar = document.getElementById("progressbar");
   var stepCounter = document.getElementById("step-counter");
+  var stepNav = document.querySelector(".step-nav");
 
   /* ------------------------------------------------------------------ */
   /* Draft persistence (per-viewer convenience only — never required)    */
@@ -136,12 +137,16 @@
     });
   }
 
-  // Escapes plain sheet-provided text, then turns any http(s)/www. links in
-  // it into real, clickable anchors (opening in a new tab) — used anywhere
-  // a question's note or an ending screen's message might contain a link
-  // (e.g. "Read the full Code of Conduct at https://...").
+  // Escapes plain sheet-provided text, then turns any http(s)/www. links or
+  // bare email addresses in it into real, clickable anchors (web links open
+  // in a new tab; emails become mailto: links) — used anywhere a question's
+  // note or an ending screen's message might contain one (e.g. "Read the
+  // full Code of Conduct at https://..." or "email volunteer@codepath.org").
   function linkify(str) {
     var escaped = escapeHtml(str);
+    escaped = escaped.replace(/\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b/gi, function (match) {
+      return '<a href="mailto:' + match + '">' + match + '</a>';
+    });
     return escaped.replace(/\b((?:https?:\/\/|www\.)[^\s<]+)/gi, function (match) {
       var trail = "";
       var trailMatch = match.match(/[)\].,;:!?]+$/);
@@ -209,6 +214,10 @@
     currentNode = nodeId;
     renderNode(nodeId);
     updateProgress();
+    // Once a registration has gone through, there's nothing to step back
+    // to (and clicking ↑ there, with navHistory already cleared, would do
+    // nothing anyway) — hide the whole rail rather than show dead buttons.
+    if (stepNav) stepNav.hidden = (nodeId === "ending1");
     window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
     focusFirstField(newPhysical);
     saveDraft();
@@ -814,13 +823,52 @@
     ending3: { title: "Thanks again!", message: "We'll be in touch with more ways to get involved." }
   };
 
-  function applyEndingScreen(key, data) {
+  // A sheet-editor can write the ending message with a bracketed token like
+  // "[First Name of the Volunteer]" (any wording with "first name" inside
+  // brackets) to have it replaced with the actual registrant's first name.
+  var FIRST_NAME_TOKEN_RE = /\[\s*first\s*name[^\]]*\]/gi;
+
+  // Prefer a matched returning volunteer's saved first name; otherwise use
+  // whatever was typed at question D (first-timers, and unmatched returning
+  // volunteers who went through D themselves).
+  function volunteerFirstName() {
+    var profile = state.matchedProfile;
+    if (profile) {
+      var header = findProfileHeader(profile, /first name/i);
+      var fromProfile = header ? String(profile[header] || "").trim() : "";
+      if (fromProfile) return fromProfile;
+    }
+    return String(state.answers.D || "").trim();
+  }
+
+  // Formats a sheet-driven ending message: blank-line-separated paragraphs
+  // become separate <p> tags, **double asterisks** become bold, and any
+  // link/email is still made clickable (via linkify) — letting a sheet
+  // editor write a message with the same paragraph/bold structure as a
+  // normal doc, no HTML required. If firstName is given, the bracketed
+  // "[First Name ...]" token is swapped for it first; blank firstName just
+  // removes the token (also tidying a leftover ", ." left behind).
+  function formatEndingMessageHtml(text, firstName) {
+    var str = String(text || "");
+    if (firstName !== undefined) {
+      str = str.replace(FIRST_NAME_TOKEN_RE, firstName || "");
+      str = str.replace(/,\s*\./g, ".").replace(/[ \t]+([.,])/g, "$1");
+    }
+    var paragraphs = str.split(/\n\s*\n+/).map(function (p) { return p.trim(); }).filter(Boolean);
+    return paragraphs.map(function (para) {
+      var html = linkify(para).replace(/\n/g, "<br>");
+      html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      return "<p>" + html + "</p>";
+    }).join("");
+  }
+
+  function applyEndingScreen(key, data, vars) {
     if (data) ENDING_DATA[key] = data;
     var els = endingEls[key];
     var d = ENDING_DATA[key];
     if (!els || !d) return;
     if (els.title) els.title.textContent = d.title || "";
-    if (els.message) els.message.innerHTML = linkify(d.message || "");
+    if (els.message) els.message.innerHTML = formatEndingMessageHtml(d.message || "", vars && vars.firstName);
   }
 
   var ending2EmailInput = document.getElementById("ending2-email");
@@ -848,6 +896,18 @@
   /* Final submission (column Q's button)                                */
   /* ------------------------------------------------------------------ */
 
+  // Re-renders Ending Screen 1 with the registrant's real first name swapped
+  // into its "[First Name ...]" token, then wipes the back-navigation
+  // history before showing it — once a registration is submitted, the
+  // floating ↑ (back) rail is hidden on this screen (see goToNode) AND the
+  // history itself is cleared, so there is no path back into the form to
+  // submit it a second time.
+  function finishRegistration() {
+    applyEndingScreen("ending1", null, { firstName: volunteerFirstName() });
+    navHistory = [];
+    goToNode("ending1");
+  }
+
   function submitRegistration() {
     var payload = {
       action: "register",
@@ -864,7 +924,7 @@
 
     if (!SHEET_WEB_APP_URL) {
       clearDraft();
-      goToNode("ending1");
+      finishRegistration();
       return;
     }
 
@@ -880,7 +940,7 @@
       .then(function (json) {
         if (json && json.ok === false) throw new Error(json.error || "Unknown error");
         clearDraft();
-        goToNode("ending1");
+        finishRegistration();
       })
       .catch(function (err) {
         setError("err-q", "We couldn't save your registration (" + err.message + "). Please try again.");
