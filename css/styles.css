@@ -670,6 +670,25 @@ img { max-width: 100%; }
 .field input:focus-visible,
 .field textarea:focus-visible { outline: none; }
 
+.field select.select-input {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: var(--navy-deep);
+  border: none;
+  border-bottom: 2.5px solid var(--line);
+  background: transparent;
+  padding: .6rem .1rem;
+  outline: none;
+  transition: border-color .15s ease;
+  appearance: auto;
+  cursor: pointer;
+}
+.field select.select-input:focus { border-color: var(--green); }
+.field select.select-input:focus-visible { outline: none; }
+.field select.select-input option[value=""] { color: #B7BBD0; }
+
 .field-error {
   display: block;
   color: var(--danger);
