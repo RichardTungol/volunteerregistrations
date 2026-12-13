@@ -203,6 +203,21 @@ img { max-width: 100%; }
 }
 .q-sub a:hover { color: var(--green); }
 
+/* A confirmation message (Ending Screen 1/2/3) can hold several sheet-
+   written paragraphs, each rendered as its own <p> inside the .q-sub div,
+   with **double-asterisk** spans bolded — see formatEndingMessageHtml(). */
+.q-sub p {
+  margin: 0 0 1em;
+}
+.q-sub p:last-child {
+  margin-bottom: 0;
+}
+.q-sub strong {
+  color: var(--navy-deep);
+  font-weight: 600;
+  opacity: 1;
+}
+
 .q-note {
   font-size: .85rem;
   color: var(--navy);
