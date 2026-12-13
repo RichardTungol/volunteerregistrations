@@ -104,29 +104,6 @@ img { max-width: 100%; }
   font-size: .85rem;
 }
 
-.progress-rail {
-  flex: 1;
-  max-width: 320px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--mist);
-  overflow: hidden;
-}
-.progress-rail__fill {
-  height: 100%;
-  width: 0%;
-  background: var(--green);
-  border-radius: 999px;
-  transition: width .35s ease;
-}
-
-.step-counter {
-  font-size: .8rem;
-  color: var(--navy);
-  opacity: .55;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
 
 /* ---------------------------------------------------------------------- */
 /* Stage — one screen per question                                        */
