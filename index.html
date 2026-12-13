@@ -80,127 +80,44 @@
     </section>
 
     <!-- =========================================================== -->
-    <!-- Screen 1 — Additional question (sheet-driven, "Page 2" tab)   -->
+    <!-- Generic question screen — reused for every column A–Q of the  -->
+    <!-- "Questions" sheet tab. Its body is swapped at runtime by       -->
+    <!-- js/register.js depending on the question's type (single-      -->
+    <!-- choice, multi-select, free text, email, or LinkedIn).          -->
     <!-- =========================================================== -->
-    <section class="screen" data-screen="programs" aria-labelledby="q-programs-title">
-      <p class="eyebrow"><span class="badge">1</span> Question</p>
-      <h2 class="q-title" id="q-programs-title">Loading…</h2>
+    <section class="screen" data-screen="q" aria-labelledby="q-title">
+      <p class="eyebrow"><span class="badge" id="q-badge">•</span> Question</p>
+      <h2 class="q-title" id="q-title">Loading…</h2>
+      <p class="q-sub" id="q-sub" hidden></p>
 
-      <div class="choice-list" role="radiogroup" aria-labelledby="q-programs-title" id="page2-choice-list">
-        <!-- Rendered by js/register.js — question (A2) and options (B2:B) come
-             live from the "Page 2" tab of the Google Sheet (see gas/Code.gs). -->
-      </div>
+      <div id="q-body"><!-- rendered by js/register.js: choice-list / checkbox list / input --></div>
 
-      <span class="field-error" id="err-programs" role="alert"></span>
-
-      <div class="q-actions">
-        <button class="btn btn-primary" type="button" data-action="next" data-step="programs">OK</button>
-        <span class="key-hint">press <kbd>Enter ↵</kbd></span>
-      </div>
-    </section>
-
-    <!-- =========================================================== -->
-    <!-- Screen 1a — First-timer branch question (sheet-driven,         -->
-    <!-- "Questions" tab). Only reached if the Page 2 answer indicates  -->
-    <!-- this is the registrant's first time volunteering.              -->
-    <!-- =========================================================== -->
-    <section class="screen" data-screen="questions" aria-labelledby="q-questions-title">
-      <p class="eyebrow"><span class="badge">•</span> Question</p>
-      <h2 class="q-title" id="q-questions-title">Loading…</h2>
-
-      <div class="choice-list" role="radiogroup" aria-labelledby="q-questions-title" id="questions-choice-list">
-        <!-- Rendered by js/register.js — question (A1) and options (A2:A) come
-             live from the "Questions" tab of the Google Sheet (see gas/Code.gs). -->
-      </div>
-
-      <span class="field-error" id="err-questions" role="alert"></span>
-
-      <div class="q-actions">
-        <button class="btn btn-primary" type="button" data-action="next" data-step="questions">OK</button>
-        <span class="key-hint">press <kbd>Enter ↵</kbd></span>
-      </div>
-    </section>
-
-    <!-- =========================================================== -->
-    <!-- Screen 1b — Email question (sheet-driven, "Page 3" tab)       -->
-    <!-- =========================================================== -->
-    <section class="screen" data-screen="page3email" aria-labelledby="q-page3-title">
-      <p class="eyebrow"><span class="badge">2</span> Question</p>
-      <h2 class="q-title" id="q-page3-title">Loading…</h2>
-      <p class="q-sub" id="q-page3-sub"></p>
-
-      <div class="field">
-        <input type="email" id="page3-email" name="page3Email" placeholder="you@example.com" autocomplete="email" inputmode="email">
-        <span class="field-error" id="err-page3email" role="alert"></span>
-      </div>
-
-      <div class="q-actions">
-        <button class="btn btn-primary" type="button" data-action="next" data-step="page3email">OK</button>
-        <span class="key-hint">press <kbd>Enter ↵</kbd></span>
-      </div>
-    </section>
-
-    <!-- =========================================================== -->
-    <!-- Screen 3 — First name                                        -->
-    <!-- =========================================================== -->
-    <section class="screen" data-screen="first-name" aria-labelledby="q-first-title">
-      <p class="eyebrow"><span class="badge">3</span> About you</p>
-      <h2 class="q-title" id="q-first-title">What's your first name?</h2>
-      <div class="field">
-        <input type="text" id="first-name" name="firstName" placeholder="Type your answer here…" autocomplete="given-name" maxlength="80">
-        <span class="field-error" id="err-first-name" role="alert"></span>
-      </div>
-      <div class="q-actions">
-        <button class="btn btn-primary" type="button" data-action="next" data-step="first-name">OK</button>
-        <span class="key-hint">press <kbd>Enter ↵</kbd></span>
-      </div>
-    </section>
-
-    <!-- =========================================================== -->
-    <!-- Screen 4 — Last name                                         -->
-    <!-- =========================================================== -->
-    <section class="screen" data-screen="last-name" aria-labelledby="q-last-title">
-      <p class="eyebrow"><span class="badge">4</span> About you</p>
-      <h2 class="q-title" id="q-last-title">What's your last name?</h2>
-      <div class="field">
-        <input type="text" id="last-name" name="lastName" placeholder="Type your answer here…" autocomplete="family-name" maxlength="80">
-        <span class="field-error" id="err-last-name" role="alert"></span>
-      </div>
-      <div class="q-actions">
-        <button class="btn btn-primary" type="button" data-action="next" data-step="last-name">OK</button>
-        <span class="key-hint">press <kbd>Enter ↵</kbd></span>
-      </div>
-    </section>
-
-    <!-- =========================================================== -->
-    <!-- Screen 5 — Email                                              -->
-    <!-- =========================================================== -->
-    <section class="screen" data-screen="email" aria-labelledby="q-email-title">
-      <p class="eyebrow"><span class="badge">5</span> About you</p>
-      <h2 class="q-title" id="q-email-title">What's the best email to reach you?</h2>
-      <p class="q-sub">We'll send your calendar holds and student matches here.</p>
-      <div class="field">
-        <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" inputmode="email">
-        <span class="field-error" id="err-email" role="alert"></span>
-      </div>
-      <div class="q-actions">
-        <button class="btn btn-primary" type="button" data-action="next" data-step="email">OK</button>
-        <span class="key-hint">press <kbd>Enter ↵</kbd></span>
-      </div>
-    </section>
-
-    <!-- =========================================================== -->
-    <!-- Screen 6 — Time slots (dynamic per selected program)          -->
-    <!-- =========================================================== -->
-    <section class="screen" data-screen="slots" aria-labelledby="q-slots-title">
-      <p class="eyebrow"><span class="badge">6</span> Availability</p>
-      <h2 class="q-title" id="q-slots-title">Choose the time(s) you can volunteer.</h2>
-      <p class="q-sub">
-        Choose between 1 and 3 slots per week you joined. Each slot is a one-hour commitment to meet two students.
-        Times are shown in PT, followed by ET — please double-check your selection.
+      <p class="q-note" id="q-linkedin-skip" hidden>
+        <button class="btn btn-ghost btn-small" type="button" data-action="skip-linkedin">I don't have a LinkedIn profile</button>
       </p>
 
-      <div id="slot-groups"><!-- populated by register.js from PROGRAMS data --></div>
+      <span class="field-error" id="err-q" role="alert"></span>
+
+      <div class="q-actions">
+        <button class="btn btn-primary btn-advance" type="button" id="q-next-btn" data-action="q-next">OK</button>
+        <span class="key-hint">press <kbd>Enter ↵</kbd></span>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- Time slots — ONE screen per selected program, shown one at a  -->
+    <!-- time (never all programs at once). Instructions come from     -->
+    <!-- Page 1 row 8 for that program's column; the actual slot       -->
+    <!-- options come from Page 1 row 10 downward for that column.     -->
+    <!-- =========================================================== -->
+    <section class="screen" data-screen="slots" aria-labelledby="q-slots-title">
+      <p class="eyebrow"><span class="badge" id="slots-badge">•</span> Availability</p>
+      <h2 class="q-title" id="q-slots-title">Choose the time(s) you can volunteer.</h2>
+      <p class="q-sub" id="q-slots-sub">
+        Choose between 1 and 3 times. Each slot is a one-hour commitment to meet two students.
+      </p>
+
+      <div class="slot-grid" id="slot-options"><!-- populated by register.js, one program's options at a time --></div>
 
       <span class="field-error" id="err-slots" role="alert"></span>
 
@@ -209,83 +126,29 @@
       </p>
 
       <div class="q-actions">
-        <button class="btn btn-primary" type="button" data-action="next" data-step="slots">OK</button>
+        <button class="btn btn-primary btn-advance" type="button" data-action="slots-next">OK</button>
         <span class="key-hint">press <kbd>Enter ↵</kbd></span>
       </div>
     </section>
 
     <!-- =========================================================== -->
-    <!-- Screen 7 — Zoom access                                        -->
+    <!-- Review your time-slot selections before moving on              -->
     <!-- =========================================================== -->
-    <section class="screen" data-screen="zoom" aria-labelledby="q-zoom-title">
-      <p class="eyebrow"><span class="badge">7</span> Logistics</p>
-      <h2 class="q-title" id="q-zoom-title">Will you be able to access Zoom during your sessions?</h2>
+    <section class="screen" data-screen="slotreview" aria-labelledby="q-slotreview-title">
+      <p class="eyebrow"><span class="badge">•</span> Review</p>
+      <h2 class="q-title" id="q-slotreview-title">Review the times you selected.</h2>
+      <p class="q-sub">Tap "Edit" to go back and change a week's times.</p>
 
-      <div class="choice-list" role="radiogroup" aria-labelledby="q-zoom-title">
-        <div class="choice">
-          <input type="radio" id="zoom-yes" name="zoom" value="yes">
-          <label for="zoom-yes">
-            <span class="choice-mark">A</span>
-            <span class="choice-body"><span class="choice-title">Yes, I can access Zoom</span></span>
-          </label>
-        </div>
-        <div class="choice">
-          <input type="radio" id="zoom-no" name="zoom" value="no">
-          <label for="zoom-no">
-            <span class="choice-mark">B</span>
-            <span class="choice-body"><span class="choice-title">No, I'll provide an alternative</span></span>
-          </label>
-        </div>
-      </div>
-
-      <div class="field" id="zoom-alt-wrap" hidden>
-        <textarea id="zoom-alt" placeholder="Tell us what you'll use instead…"></textarea>
-      </div>
-
-      <span class="field-error" id="err-zoom" role="alert"></span>
+      <dl class="review-list" id="slotreview-list"><!-- populated by register.js --></dl>
 
       <div class="q-actions">
-        <button class="btn btn-primary" type="button" data-action="next" data-step="zoom">OK</button>
-        <span class="key-hint">press <kbd>Enter ↵</kbd></span>
+        <button class="btn btn-primary btn-advance" type="button" data-action="next" data-step="slotreview">Confirm and continue</button>
       </div>
     </section>
 
     <!-- =========================================================== -->
-    <!-- Screen 8 — Review                                             -->
-    <!-- =========================================================== -->
-    <section class="screen" data-screen="review" aria-labelledby="q-review-title">
-      <p class="eyebrow"><span class="badge">8</span> Review</p>
-      <h2 class="q-title" id="q-review-title">Check your answers.</h2>
-      <p class="q-sub">Tap "Edit" next to anything you'd like to change.</p>
-
-      <dl class="review-list" id="review-list"><!-- populated by register.js --></dl>
-
-      <span class="field-error" id="err-review" role="alert"></span>
-
-      <div class="q-actions">
-        <button class="btn btn-primary" type="button" id="submit-btn" data-action="submit">Submit registration</button>
-      </div>
-    </section>
-
-    <!-- =========================================================== -->
-    <!-- Screen 9 — Confirmation                                       -->
-    <!-- =========================================================== -->
-    <section class="screen" data-screen="done" aria-labelledby="q-done-title">
-      <div class="confirm">
-        <div class="confirm-icon" aria-hidden="true">✓</div>
-        <p class="eyebrow">All set</p>
-        <h2 class="q-title" id="q-done-title">Thanks for signing up, <span id="done-name">friend</span>.</h2>
-        <p class="q-sub" id="done-detail">
-          We've logged your availability. Calendar holds for your selected slots are on the way, and your student matches will follow about a week before the event.
-        </p>
-        <button class="btn btn-ghost" type="button" data-action="restart">Submit another response</button>
-      </div>
-    </section>
-
-    <!-- =========================================================== -->
-    <!-- Ending Screen 1 (sheet-driven, "Ending Screen 1" tab) —       -->
-    <!-- first-timer branch, reached when the Questions-tab answer     -->
-    <!-- isn't "Yes". Terminal: no further info is collected.           -->
+    <!-- Ending Screen 1 (sheet-driven) — shown after a successful,    -->
+    <!-- US-based registration (the Q column's submit button).          -->
     <!-- =========================================================== -->
     <section class="screen" data-screen="ending1" aria-labelledby="ending1-title">
       <div class="confirm">
@@ -293,22 +156,26 @@
         <p class="eyebrow">All set</p>
         <h2 class="q-title" id="ending1-title">Loading…</h2>
         <p class="q-sub" id="ending1-message"></p>
-        <button class="btn btn-ghost" type="button" data-action="restart">Start over</button>
+        <button class="btn btn-ghost" type="button" data-action="restart">Submit another response</button>
       </div>
     </section>
 
     <!-- =========================================================== -->
-    <!-- Ending Screen 2 (sheet-driven, "Ending Screen 2" tab) —       -->
-    <!-- first-timer branch, reached when the Questions-tab answer is  -->
-    <!-- "Yes". Leads on to Ending Screen 3.                            -->
+    <!-- Ending Screen 2 (sheet-driven) — shown to anyone NOT based in -->
+    <!-- the United States, with an optional email field.                -->
     <!-- =========================================================== -->
     <section class="screen" data-screen="ending2" aria-labelledby="ending2-title">
       <div class="confirm">
         <div class="confirm-icon" aria-hidden="true">✓</div>
-        <p class="eyebrow">Almost there</p>
+        <p class="eyebrow">Thanks for your interest</p>
         <h2 class="q-title" id="ending2-title">Loading…</h2>
         <p class="q-sub" id="ending2-message"></p>
-        <button class="btn btn-primary" type="button" data-action="next" data-step="ending2">Continue</button>
+
+        <div class="field">
+          <input type="email" id="ending2-email" placeholder="you@example.com (optional)" autocomplete="email" inputmode="email">
+        </div>
+
+        <button class="btn btn-primary btn-advance" type="button" id="ending2-next-btn" data-action="next" data-step="ending2">Next</button>
       </div>
     </section>
 
@@ -353,6 +220,51 @@
       <div class="modal-actions">
         <button type="button" class="btn btn-ghost" id="review-modal-edit">Edit selections</button>
         <button type="button" class="btn btn-primary" id="review-modal-proceed">Proceed to Register</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- Welcome-back pop-up — shown when the email typed at Question C     -->
+  <!-- matches a row in the "Volunteer Data" sheet tab. All fields are    -->
+  <!-- editable (once "Edit Information" is clicked) except the read-only -->
+  <!-- "events" list, if the sheet has one. Nothing here is ever written  -->
+  <!-- back to "Volunteer Data" — edits only affect this submission.      -->
+  <!-- ================================================================= -->
+  <div class="modal-overlay" id="matched-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="matched-modal-title">
+      <h2 class="modal-title" id="matched-modal-title">Welcome back! 👋</h2>
+      <p class="modal-sub">We found your info from a previous volunteer sign-up. Review it below.</p>
+
+      <dl class="profile-fields" id="matched-profile-fields"><!-- populated by register.js --></dl>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="matched-edit-btn">Edit Information</button>
+        <button type="button" class="btn btn-primary" id="matched-proceed-btn">Proceed to Registration</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- Unmatched-email pop-up — shown when the email at Question C isn't  -->
+  <!-- found in "Volunteer Data".                                          -->
+  <!-- ================================================================= -->
+  <div class="modal-overlay" id="unmatched-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="unmatched-modal-title">
+      <h2 class="modal-title" id="unmatched-modal-title">We couldn't find a match</h2>
+      <p class="modal-sub">
+        We couldn't find any previous volunteering records for that email address. If you've volunteered with
+        CodePath using a different email address, enter it below. If this is the email address you've always
+        used, you can continue with your registration.
+      </p>
+
+      <div class="field">
+        <input type="email" id="unmatched-retry-email" placeholder="A different email address (optional)" autocomplete="email" inputmode="email">
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="unmatched-retry-btn">Try this email</button>
+        <button type="button" class="btn btn-primary" id="unmatched-continue-btn">Proceed to register with this email</button>
       </div>
     </div>
   </div>
