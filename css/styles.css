@@ -163,23 +163,29 @@ img { max-width: 100%; }
   font-size: .75rem;
 }
 
+/* Every question screen's title and note (qA–qR, the time-slot screens,
+   and slot review) share these two rules — widened and sized up the same
+   way Ending Screen 1 was: the ch-based caps below used to stop the text
+   well short of the available width even on a wide desktop screen, and the
+   note text in particular read small next to the question above it. */
 .q-title {
   font-family: var(--font-display);
   font-weight: 700;
   color: var(--navy-deep);
-  font-size: clamp(1.4rem, 2.4vw + .5rem, 2.15rem);
+  font-size: clamp(1.6rem, 2.8vw + .6rem, 2.6rem);
   line-height: 1.24;
   text-wrap: balance;
-  margin: 0 0 .6rem;
-  max-width: 46ch;
+  margin: 0 0 .7rem;
+  max-width: none;
 }
 
 .q-sub {
-  font-size: 1rem;
+  font-size: 1.15rem;
   font-weight: 300;
   color: var(--navy);
   opacity: .75;
-  max-width: 54ch;
+  max-width: none;
+  line-height: 1.55;
   margin: 0 0 1.75rem;
 }
 .q-sub a,
@@ -206,10 +212,11 @@ img { max-width: 100%; }
 }
 
 .q-note {
-  font-size: .85rem;
+  font-size: 1rem;
   color: var(--navy);
   opacity: .6;
-  max-width: 60ch;
+  max-width: none;
+  line-height: 1.55;
   margin: 1.25rem 0 0;
 }
 
