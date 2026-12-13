@@ -59,6 +59,7 @@
     programs: [],          // ["resume", "mentorship"]
     page2Answer: "",        // the chosen option from the "Page 2" sheet question
     page3Email: "",         // the email address collected on the "Page 3" sheet question
+    questionsAnswer: "",    // the chosen option from the "Questions" sheet question (first-timer branch only)
     firstName: "",
     lastName: "",
     email: "",
@@ -142,6 +143,18 @@
       stepCounter.textContent = "Done";
       return;
     }
+    if (current === "questions") {
+      progressFill.style.width = "15%";
+      progressBar.setAttribute("aria-valuenow", "15");
+      stepCounter.textContent = "One more question";
+      return;
+    }
+    if (current === "ending1" || current === "ending2" || current === "ending3") {
+      progressFill.style.width = "100%";
+      progressBar.setAttribute("aria-valuenow", "100");
+      stepCounter.textContent = "All set";
+      return;
+    }
     var idx = COUNTED.indexOf(current);
     var pct = Math.round(((idx + 1) / COUNTED.length) * 100);
     progressFill.style.width = pct + "%";
@@ -165,6 +178,14 @@
     if (el) el.textContent = msg || "";
   }
 
+  // First-timer branch: true if the Page 2 answer indicates this is the
+  // registrant's first time volunteering. Matched loosely (contains "first
+  // time", case-insensitive) so small wording edits in the sheet don't
+  // silently break the branch — tell me if you want an exact-match instead.
+  function isFirstTimeAnswer(value) {
+    return String(value || "").trim().toLowerCase().indexOf("first time") > -1;
+  }
+
   function validateAndAdvance(step) {
     if (step === "programs") {
       var chosen = document.querySelector("input[name='page2choice']:checked");
@@ -174,7 +195,35 @@
       }
       setError("err-programs", "");
       state.page2Answer = chosen.value;
-      goTo("page3email");
+      if (isFirstTimeAnswer(chosen.value)) {
+        goTo("questions");
+      } else {
+        goTo("page3email");
+      }
+      return;
+    }
+
+    if (step === "questions") {
+      var qChosen = document.querySelector("input[name='questionschoice']:checked");
+      if (!qChosen) {
+        setError("err-questions", "Please choose an option to continue.");
+        return;
+      }
+      setError("err-questions", "");
+      state.questionsAnswer = qChosen.value;
+      // Assumption: "ending2" is reached only when the chosen option reads
+      // exactly "Yes" (case-insensitive) — any other answer goes to
+      // "ending1". Tell me if the branching rule should match differently.
+      if (String(qChosen.value || "").trim().toLowerCase() === "yes") {
+        goTo("ending2");
+      } else {
+        goTo("ending1");
+      }
+      return;
+    }
+
+    if (step === "ending2") {
+      goTo("ending3");
       return;
     }
 
@@ -651,6 +700,83 @@
     note: "We'll keep you posted using this email."
   };
 
+  var questionsChoiceListEl = document.getElementById("questions-choice-list");
+  var questionsTitleEl = document.getElementById("q-questions-title");
+  var questionsQuestion = ""; // kept for a future Review-screen row, if this branch ever needs one
+
+  // Renders the "Questions" sheet-driven question (first-timer branch only):
+  // A1 is the question text, A2:A (down to the last filled cell) are the
+  // single-choice options.
+  function renderQuestionsChoices(data) {
+    if (!data) return;
+    questionsQuestion = String(data.question || "").trim();
+    if (questionsTitleEl && questionsQuestion) questionsTitleEl.textContent = questionsQuestion;
+    if (!questionsChoiceListEl) return;
+
+    var prevChecked = null;
+    document.querySelectorAll("input[name='questionschoice']:checked").forEach(function (box) {
+      prevChecked = box.value;
+    });
+
+    questionsChoiceListEl.innerHTML = "";
+    (data.options || []).forEach(function (opt, i) {
+      var wrap = document.createElement("div");
+      wrap.className = "choice";
+
+      var input = document.createElement("input");
+      input.type = "radio";
+      input.id = "questions-" + i;
+      input.name = "questionschoice";
+      input.value = opt;
+      if (prevChecked === opt) input.checked = true;
+
+      var label = document.createElement("label");
+      label.setAttribute("for", input.id);
+      label.innerHTML =
+        '<span class="choice-mark">' + String.fromCharCode(65 + (i % 26)) + '</span>' +
+        '<span class="choice-body"><span class="choice-title">' + escapeHtml(opt) + '</span></span>';
+
+      wrap.appendChild(input);
+      wrap.appendChild(label);
+      questionsChoiceListEl.appendChild(wrap);
+    });
+  }
+
+  var DEFAULT_QUESTIONS = {
+    question: "Have you volunteered with CodePath before?",
+    options: ["Yes", "No"]
+  };
+
+  // Ending Screen 1/2/3 — sheet-driven, terminal (or near-terminal) screens
+  // for the first-timer branch. Each tab is read the same way: A1 = title,
+  // A2 = the message shown under it.
+  var endingEls = {
+    ending1: { title: document.getElementById("ending1-title"), message: document.getElementById("ending1-message") },
+    ending2: { title: document.getElementById("ending2-title"), message: document.getElementById("ending2-message") },
+    ending3: { title: document.getElementById("ending3-title"), message: document.getElementById("ending3-message") }
+  };
+
+  function renderEndingScreen(key, data) {
+    if (!data) return;
+    var els = endingEls[key];
+    if (!els) return;
+    if (els.title && data.title) els.title.textContent = data.title;
+    if (els.message) els.message.textContent = data.message || "";
+  }
+
+  var DEFAULT_ENDING1 = {
+    title: "Thanks for your interest!",
+    message: "We'll be in touch with more ways to get involved."
+  };
+  var DEFAULT_ENDING2 = {
+    title: "Great — let's get you set up.",
+    message: "Just a couple more details before we finish up."
+  };
+  var DEFAULT_ENDING3 = {
+    title: "You're all set!",
+    message: "Thanks for your interest in volunteering with CodePath."
+  };
+
   // Parses "Mon, Oct 26 – Fri, Oct 30" into 5 weekday slot groups by reading
   // the real calendar forward from the start date (so slot dates are always
   // correct even if a sheet typo gets the weekday abbreviation wrong).
@@ -746,6 +872,10 @@
     applyProgramList(data.programs);
     if (data.page2 && data.page2.question) renderPage2Choices(data.page2);
     if (data.page3 && data.page3.question) renderPage3Content(data.page3);
+    if (data.questions && data.questions.question) renderQuestionsChoices(data.questions);
+    if (data.ending1) renderEndingScreen("ending1", data.ending1);
+    if (data.ending2) renderEndingScreen("ending2", data.ending2);
+    if (data.ending3) renderEndingScreen("ending3", data.ending3);
   }
 
   function pollSheetContent() {
@@ -890,7 +1020,7 @@
 
     if (action === "restart") {
       e.preventDefault();
-      state = { programs: [], page2Answer: "", page3Email: "", firstName: "", lastName: "", email: "", slots: {}, zoom: "", zoomAlt: "" };
+      state = { programs: [], page2Answer: "", page3Email: "", questionsAnswer: "", firstName: "", lastName: "", email: "", slots: {}, zoom: "", zoomAlt: "" };
       document.querySelectorAll("input[type='checkbox'], input[type='radio']").forEach(function (i) { i.checked = false; });
       document.querySelectorAll("input[type='text'], input[type='email'], textarea").forEach(function (i) { i.value = ""; });
       document.getElementById("zoom-alt-wrap").hidden = true;
@@ -931,6 +1061,10 @@
   var cachedSheetData = SHEET_WEB_APP_URL ? loadSheetCache() : null;
   renderPage2Choices(DEFAULT_PAGE2); // sane fallback, overwritten once the sheet syncs (if it includes page2)
   renderPage3Content(DEFAULT_PAGE3); // sane fallback, overwritten once the sheet syncs (if it includes page3)
+  renderQuestionsChoices(DEFAULT_QUESTIONS); // sane fallback for the first-timer branch question
+  renderEndingScreen("ending1", DEFAULT_ENDING1);
+  renderEndingScreen("ending2", DEFAULT_ENDING2);
+  renderEndingScreen("ending3", DEFAULT_ENDING3);
   if (cachedSheetData) {
     applySheetData(cachedSheetData);
   } else {
