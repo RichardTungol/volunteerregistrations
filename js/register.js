@@ -94,6 +94,7 @@
   var state = freshState();
   var currentNode = "welcome";
   var slotProgramIndex = 0;
+  var editingSlotFromReview = false; // true after clicking "Edit" on a program's row in slotreview
   var DRAFT_KEY = "codepath-volunteer-draft-v2";
 
   /* ------------------------------------------------------------------ */
@@ -132,6 +133,24 @@
     });
   }
 
+  // Escapes plain sheet-provided text, then turns any http(s)/www. links in
+  // it into real, clickable anchors (opening in a new tab) — used anywhere
+  // a question's note or an ending screen's message might contain a link
+  // (e.g. "Read the full Code of Conduct at https://...").
+  function linkify(str) {
+    var escaped = escapeHtml(str);
+    return escaped.replace(/\b((?:https?:\/\/|www\.)[^\s<]+)/gi, function (match) {
+      var trail = "";
+      var trailMatch = match.match(/[)\].,;:!?]+$/);
+      if (trailMatch) {
+        trail = trailMatch[0];
+        match = match.slice(0, match.length - trail.length);
+      }
+      var href = /^https?:\/\//i.test(match) ? match : "https://" + match;
+      return '<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + match + '</a>' + trail;
+    });
+  }
+
   function setError(id, msg) {
     var el = document.getElementById(id);
     if (el) el.textContent = msg || "";
@@ -166,7 +185,18 @@
     if (field) { try { field.focus({ preventScroll: true }); } catch (e) { field.focus(); } }
   }
 
-  function goToNode(nodeId) {
+  // Back-navigation history. Each entry remembers the node to return to and
+  // the slot-program index that was active at the time (since several
+  // different programs' time-slot screens all share the single "slots"
+  // node id). skipHistoryPush is true for a step that has either already
+  // recorded its own history entry (the per-program slot loop) or that IS
+  // itself a "go back" step — either way, it must not push again.
+  var navHistory = [];
+
+  function goToNode(nodeId, skipHistoryPush) {
+    if (!skipHistoryPush) {
+      navHistory.push({ node: currentNode, slotProgramIndex: slotProgramIndex });
+    }
     var newPhysical = physicalFor(nodeId);
     var oldPhysical = physicalFor(currentNode);
     if (newPhysical !== oldPhysical && screens[oldPhysical] && screens[newPhysical]) {
@@ -179,6 +209,14 @@
     window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
     focusFirstField(newPhysical);
     saveDraft();
+  }
+
+  function goBack() {
+    if (navHistory.length === 0) return;
+    editingSlotFromReview = false; // stepping away cancels any in-progress single-program edit
+    var entry = navHistory.pop();
+    slotProgramIndex = entry.slotProgramIndex;
+    goToNode(entry.node, true);
   }
 
   function renderNode(nodeId) {
@@ -266,8 +304,8 @@
     if (qBadgeEl) qBadgeEl.textContent = letter;
     if (qTitleEl) qTitleEl.textContent = q.question || ("Question " + letter);
     if (qSubEl) {
-      if (q.note) { qSubEl.textContent = q.note; qSubEl.hidden = false; }
-      else { qSubEl.hidden = true; }
+      if (q.note) { qSubEl.innerHTML = linkify(q.note); qSubEl.hidden = false; }
+      else { qSubEl.innerHTML = ""; qSubEl.hidden = true; }
     }
     setError("err-q", "");
     if (qLinkedinSkip) qLinkedinSkip.hidden = (type !== "linkedin");
@@ -599,11 +637,27 @@
     }
     setError("err-slots", "");
     state.slots[key] = ids;
+
+    // Came here by clicking "Edit" on one program's row in slotreview —
+    // once that one program is confirmed, go straight back to the review
+    // screen rather than walking through the remaining programs again.
+    if (editingSlotFromReview) {
+      editingSlotFromReview = false;
+      navHistory.push({ node: "slots", slotProgramIndex: slotProgramIndex });
+      goToNode("slotreview", true);
+      return;
+    }
+
+    // Record the history entry ourselves, with the program index BEFORE
+    // incrementing it, so "back" from the next program's screen (or from
+    // slotreview, after the last program) returns to THIS program's screen
+    // with the right index — then skip goToNode's own automatic push.
+    navHistory.push({ node: "slots", slotProgramIndex: slotProgramIndex });
     slotProgramIndex++;
     if (slotProgramIndex < state.programs.length) {
-      goToNode("slots");
+      goToNode("slots", true);
     } else {
-      goToNode("slotreview");
+      goToNode("slotreview", true);
     }
   }
 
@@ -620,7 +674,7 @@
       var edit = document.createElement("span");
       edit.className = "edit-link";
       edit.textContent = "Edit";
-      edit.addEventListener("click", function () { slotProgramIndex = idx; goToNode("slots"); });
+      edit.addEventListener("click", function () { editingSlotFromReview = true; slotProgramIndex = idx; goToNode("slots"); });
       dd.appendChild(edit);
       var row = document.createElement("div");
       row.className = "review-row";
@@ -651,7 +705,7 @@
     var d = ENDING_DATA[key];
     if (!els || !d) return;
     if (els.title) els.title.textContent = d.title || "";
-    if (els.message) els.message.textContent = d.message || "";
+    if (els.message) els.message.innerHTML = linkify(d.message || "");
   }
 
   var ending2EmailInput = document.getElementById("ending2-email");
@@ -1032,10 +1086,26 @@
     if (action === "skip-linkedin") { state.answers.J = ""; advanceAfter("J", ""); return; }
     if (action === "next") { validateAndAdvance(actionEl.getAttribute("data-step")); return; }
 
+    // The floating back/forward rail (bottom-right ↑/↓ buttons): ↑ steps
+    // back through navHistory (this is also how the slot-review screen's
+    // per-row "Edit" link gets back to review once a program's edit is
+    // confirmed); ↓ triggers whatever the current screen's own primary
+    // continue button does.
+    if (action === "prev") { goBack(); return; }
+    if (action === "next-nav") {
+      if (currentNode === "welcome") { openReviewModal(); return; }
+      var activeScreen = screens[physicalFor(currentNode)];
+      var advanceBtn = activeScreen && activeScreen.querySelector(".btn-advance");
+      if (advanceBtn && !advanceBtn.disabled) advanceBtn.click();
+      return;
+    }
+
     if (action === "restart") {
       e.preventDefault();
       state = freshState();
       slotProgramIndex = 0;
+      editingSlotFromReview = false;
+      navHistory = [];
       document.querySelectorAll("input[type='checkbox'], input[type='radio']").forEach(function (i) { i.checked = false; });
       document.querySelectorAll("input[type='text'], input[type='email'], textarea").forEach(function (i) { i.value = ""; });
       if (matchedModal) matchedModal.hidden = true;
@@ -1043,7 +1113,7 @@
       if (ending2NextBtn) { ending2NextBtn.textContent = "Next"; ending2NextBtn.disabled = false; }
       clearDraft();
       syncProgramCards();
-      goToNode("welcome");
+      goToNode("welcome", true);
       return;
     }
   });
