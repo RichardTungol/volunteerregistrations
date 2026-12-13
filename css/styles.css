@@ -113,6 +113,18 @@ img { max-width: 100%; }
   flex: 1;
   position: relative;
   padding-block: 2rem 6rem;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Ending screens (confirmation / not-based-in-US) are a short, standalone
+   message rather than a multi-field form — center them in the space
+   between the topbar and footer instead of letting them sit flush at the
+   top with a lot of empty room below. Equalizing the bottom padding to
+   match the top keeps the centering true on any screen height. */
+.stage:has(.screen.is-active[data-screen^="ending"]) {
+  justify-content: center;
+  padding-block: 2rem;
 }
 
 .screen {
@@ -808,32 +820,40 @@ img { max-width: 100%; }
    a narrow phone viewport. */
 .confirm {
   text-align: center;
-  max-width: 560px;
+  max-width: 660px;
   margin: 0 auto;
 }
 .confirm-icon {
-  width: 3.2rem; height: 3.2rem;
+  width: 3.8rem; height: 3.8rem;
   border-radius: 50%;
   background: var(--green);
   color: var(--white);
   display: flex; align-items: center; justify-content: center;
-  font-size: 1.4rem;
-  margin: 0 auto 1.25rem;
+  font-size: 1.7rem;
+  margin: 0 auto 1.5rem;
 }
-.confirm .eyebrow { justify-content: center; }
+.confirm .eyebrow {
+  justify-content: center;
+  font-size: .85rem;
+}
 .confirm .q-title {
   margin-left: auto;
   margin-right: auto;
-  font-size: clamp(1.7rem, 2.6vw + .7rem, 2.4rem);
+  font-size: clamp(2.1rem, 3.4vw + .9rem, 3.1rem);
 }
 .confirm .q-sub {
   margin-left: auto;
   margin-right: auto;
-  font-size: 1.3rem;
-  line-height: 1.5;
+  font-size: 1.55rem;
+  line-height: 1.6;
   opacity: .85;
 }
 .confirm .field { margin-left: auto; margin-right: auto; }
+.confirm .field input[type="text"],
+.confirm .field input[type="email"] {
+  font-size: 1.3rem;
+  text-align: center;
+}
 .confirm .q-actions { justify-content: center; }
 
 /* ---------------------------------------------------------------------- */
