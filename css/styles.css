@@ -600,6 +600,14 @@ img { max-width: 100%; }
 }
 .choice.is-closed label:hover { border-color: var(--line); }
 
+/* An option ruled out because an exclusive choice (e.g. "Not listed") is
+   checked elsewhere in the same multi-select group. */
+.choice input:disabled + label {
+  cursor: not-allowed;
+  opacity: .55;
+}
+.choice input:disabled + label:hover { border-color: var(--line); }
+
 .status-badge {
   display: inline-block;
   margin-left: .5rem;
