@@ -234,9 +234,11 @@
   <div class="modal-overlay" id="matched-modal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="matched-modal-title">
       <h2 class="modal-title" id="matched-modal-title">Welcome back! 👋</h2>
-      <p class="modal-sub">We found your info from a previous volunteer sign-up. Review it below.</p>
+      <p class="modal-sub">We found your previous volunteer participation records! Please review the information below and make any necessary updates before proceeding with registration.</p>
 
       <dl class="profile-fields" id="matched-profile-fields"><!-- populated by register.js --></dl>
+
+      <p class="field-error" id="err-matched"></p>
 
       <div class="modal-actions">
         <button type="button" class="btn btn-ghost" id="matched-edit-btn">Edit Information</button>
