@@ -466,6 +466,55 @@ img { max-width: 100%; }
 }
 .btn-text:hover { opacity: 1; }
 
+.btn-small {
+  padding: .5rem .9rem;
+  font-size: .85rem;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Welcome-back profile fields (matched-volunteer pop-up)                  */
+/* ---------------------------------------------------------------------- */
+
+.profile-fields {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  max-height: 50vh;
+  overflow-y: auto;
+  margin: 0 0 1rem;
+  padding-right: .25rem;
+}
+.profile-field-row {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+}
+.profile-field-row label {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--navy);
+  opacity: .75;
+}
+.profile-field-row input[type="text"],
+.profile-field-row input[type="email"] {
+  width: 100%;
+  padding: .6rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  background: var(--white);
+}
+.profile-field-row input:disabled {
+  background: color-mix(in srgb, var(--line) 35%, var(--white));
+  color: var(--navy);
+  opacity: .85;
+}
+.profile-field-row .profile-events-list {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.profile-field-row .profile-events-list li { font-size: .9rem; }
+
 /* ---------------------------------------------------------------------- */
 /* Choice controls (checkbox / radio "pill" cards)                        */
 /* ---------------------------------------------------------------------- */
