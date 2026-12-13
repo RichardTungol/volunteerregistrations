@@ -29,11 +29,11 @@
     A: "single", B: "single", C: "email", D: "text", E: "text",
     F: "dropdown", G: "text", H: "single", I: "text", J: "linkedin",
     K: "single", L: "text", M: "single", N: "single", O: "text", P: "multi", Q: "single",
-    R: "text", S: "single"
+    R: "single"
   };
 
   var MASTER_SEQUENCE = ["qA", "qB", "qC", "qD", "qE", "qF", "qG", "qH", "qI", "qJ", "qK", "qL", "qM",
-    "qR", "qS", "slots", "slotreview", "qN", "qO", "qP", "qQ"];
+    "qR", "slots", "slotreview", "qN", "qO", "qP", "qQ"];
 
   var QUESTIONS = {}; // filled by applySheetData() from gas/Code.gs's `questions` object
   var DEFAULT_QUESTIONS = {
@@ -48,14 +48,13 @@
     I: { question: "What's your job title?", note: "", options: [] },
     J: { question: "What's your LinkedIn profile URL?", note: "", options: [] },
     K: { question: "Are you a CodePath alum?", note: "", options: ["Yes", "No", "Not sure"] },
-    L: { question: "Anything else you'd like us to know?", note: "", options: [] },
+    L: { question: "What city and state (or country) are you located in?", note: "", options: [] },
     M: { question: "What is your ethnicity?", note: "", options: ["Asian", "Black or African American", "Hispanic or Latino/a/x", "White", "Native American or Alaska Native", "Native Hawaiian or Pacific Islander", "Two or more races", "Prefer to self-describe", "Prefer not to say"] },
     N: { question: "Will you be able to access Zoom during your sessions?", note: "", options: ["Yes, I can access Zoom", "No, I'll provide an alternative"] },
     O: { question: "Please share a link to your personal meeting room.", note: "", options: [] },
     P: { question: "How did you hear about our volunteer program?", note: "Select all that apply.", options: ["CodePath email", "A colleague", "Social media", "Not listed"] },
     Q: { question: "Do you agree to the CodePath Volunteer Code of Conduct?", note: "", options: ["Yes, I agree", "No"] },
-    R: { question: "What city and state (or country) are you located in?", note: "", options: [] },
-    S: { question: "What is your gender?", note: "", options: ["Woman", "Man", "Non-binary", "Prefer to self-describe", "Prefer not to say"] }
+    R: { question: "What is your gender?", note: "", options: ["Woman", "Man", "Non-binary", "Prefer to self-describe", "Prefer not to say"] }
   };
 
   /* ------------------------------------------------------------------ */
@@ -178,7 +177,7 @@
   /* ------------------------------------------------------------------ */
 
   function physicalFor(nodeId) {
-    if (/^q[A-S]$/.test(nodeId)) return "q";
+    if (/^q[A-R]$/.test(nodeId)) return "q";
     return nodeId;
   }
 
@@ -224,7 +223,7 @@
   }
 
   function renderNode(nodeId) {
-    if (/^q([A-S])$/.test(nodeId)) { renderQuestionNode(RegExp.$1); return; }
+    if (/^q([A-R])$/.test(nodeId)) { renderQuestionNode(RegExp.$1); return; }
     if (nodeId === "slots") { renderSlotsNode(); return; }
     if (nodeId === "slotreview") { renderSlotReview(); return; }
   }
@@ -479,8 +478,7 @@
     if (letter === "K") { goToNode("qL"); return; }
     if (letter === "L") { goToNode("qM"); return; }
     if (letter === "M") { goToNode("qR"); return; }
-    if (letter === "R") { goToNode("qS"); return; }
-    if (letter === "S") { slotProgramIndex = 0; goToNode("slots"); return; }
+    if (letter === "R") { slotProgramIndex = 0; goToNode("slots"); return; }
     if (letter === "N") {
       if (isYesAnswer(value)) goToNode("qP"); else goToNode("qO");
       return;
@@ -1091,7 +1089,7 @@
         if (data.questions[letter]) QUESTIONS[letter] = data.questions[letter];
       });
       // Re-render the question currently on screen, if any, with fresh text.
-      if (/^q[A-S]$/.test(currentNode)) renderQuestionNode(currentNode.slice(1));
+      if (/^q[A-R]$/.test(currentNode)) renderQuestionNode(currentNode.slice(1));
     }
     if (data.ending1) applyEndingScreen("ending1", data.ending1);
     if (data.ending2) applyEndingScreen("ending2", data.ending2);
