@@ -854,6 +854,51 @@ img { max-width: 100%; }
 }
 .confirm .q-actions { justify-content: center; }
 
+/* Ending Screen 1 ("You're signed up!") only: left-aligned instead of
+   centered, and widened to use the space previously left empty on the
+   right of the narrow centered column — see the annotated screenshot.
+   Font sizes come down across the body copy so more of the "what happens
+   next" detail fits on screen at once; the main title and the "What
+   happens next?" sub-heading (wrapped in <strong class="ending-heading">
+   by ALWAYS_BOLD_PHRASES in register.js) are left out of that shrink so
+   they still read as the two anchors of the screen. */
+[data-screen="ending1"] .confirm {
+  text-align: left;
+  max-width: none;
+}
+[data-screen="ending1"] .confirm-icon {
+  margin: 0 0 1.4rem;
+}
+[data-screen="ending1"] .confirm .eyebrow {
+  justify-content: flex-start;
+}
+[data-screen="ending1"] .confirm .q-title {
+  margin-left: 0;
+  margin-right: 0;
+}
+[data-screen="ending1"] .confirm .q-sub {
+  margin-left: 0;
+  margin-right: 0;
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+[data-screen="ending1"] .confirm .q-sub strong.ending-heading {
+  display: block;
+  font-size: 1.3rem;
+  margin: 1.2em 0 .5em;
+}
+[data-screen="ending1"] .confirm .field {
+  margin-left: 0;
+  margin-right: 0;
+}
+[data-screen="ending1"] .confirm .field input[type="text"],
+[data-screen="ending1"] .confirm .field input[type="email"] {
+  text-align: left;
+}
+[data-screen="ending1"] .confirm .q-actions {
+  justify-content: flex-start;
+}
+
 /* ---------------------------------------------------------------------- */
 /* Footer                                                                  */
 /* ---------------------------------------------------------------------- */
