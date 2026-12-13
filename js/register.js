@@ -108,9 +108,6 @@
   document.querySelectorAll(".screen").forEach(function (el) {
     screens[el.getAttribute("data-screen")] = el;
   });
-  var progressFill = document.getElementById("progress-fill");
-  var progressBar = document.getElementById("progressbar");
-  var stepCounter = document.getElementById("step-counter");
   var stepNav = document.querySelector(".step-nav");
 
   /* ------------------------------------------------------------------ */
@@ -237,37 +234,11 @@
     if (nodeId === "slotreview") { renderSlotReview(); return; }
   }
 
-  function updateProgress() {
-    if (currentNode === "welcome") {
-      progressFill.style.width = "0%";
-      progressBar.setAttribute("aria-valuenow", "0");
-      stepCounter.textContent = "Start";
-      return;
-    }
-    if (currentNode === "ending1" || currentNode === "ending3") {
-      progressFill.style.width = "100%";
-      progressBar.setAttribute("aria-valuenow", "100");
-      stepCounter.textContent = "All set";
-      return;
-    }
-    if (currentNode === "ending2") {
-      progressFill.style.width = "90%";
-      progressBar.setAttribute("aria-valuenow", "90");
-      stepCounter.textContent = "Almost done";
-      return;
-    }
-    var idx = MASTER_SEQUENCE.indexOf(currentNode);
-    if (idx === -1) {
-      progressFill.style.width = "50%";
-      progressBar.setAttribute("aria-valuenow", "50");
-      stepCounter.textContent = "In progress";
-      return;
-    }
-    var pct = Math.round(((idx + 1) / MASTER_SEQUENCE.length) * 100);
-    progressFill.style.width = pct + "%";
-    progressBar.setAttribute("aria-valuenow", String(pct));
-    stepCounter.textContent = "Step " + (idx + 1) + " of " + MASTER_SEQUENCE.length;
-  }
+  // The top-bar progress rail and step counter ("Start", "Almost done", ...)
+  // have been removed from the page; this is kept as a no-op (rather than
+  // deleted outright) so every existing call site (goToNode, boot) doesn't
+  // need to change.
+  function updateProgress() {}
 
   /* ------------------------------------------------------------------ */
   /* Generic question screen (columns A–Q)                                */
