@@ -28,11 +28,12 @@
   var QTYPE = {
     A: "single", B: "single", C: "email", D: "text", E: "text",
     F: "dropdown", G: "text", H: "single", I: "text", J: "linkedin",
-    K: "single", L: "text", M: "single", N: "single", O: "text", P: "multi", Q: "single"
+    K: "single", L: "text", M: "single", N: "single", O: "text", P: "multi", Q: "single",
+    R: "text", S: "single"
   };
 
   var MASTER_SEQUENCE = ["qA", "qB", "qC", "qD", "qE", "qF", "qG", "qH", "qI", "qJ", "qK", "qL", "qM",
-    "slots", "slotreview", "qN", "qO", "qP", "qQ"];
+    "qR", "qS", "slots", "slotreview", "qN", "qO", "qP", "qQ"];
 
   var QUESTIONS = {}; // filled by applySheetData() from gas/Code.gs's `questions` object
   var DEFAULT_QUESTIONS = {
@@ -46,13 +47,15 @@
     H: { question: "Would you like to be matched with a Capital One–sponsored session?", note: "", options: ["Yes", "No"] },
     I: { question: "What's your job title?", note: "", options: [] },
     J: { question: "What's your LinkedIn profile URL?", note: "", options: [] },
-    K: { question: "How did you hear about this opportunity?", note: "", options: ["CodePath email", "A colleague", "Social media", "Other"] },
+    K: { question: "Are you a CodePath alum?", note: "", options: ["Yes", "No", "Not sure"] },
     L: { question: "Anything else you'd like us to know?", note: "", options: [] },
-    M: { question: "Have you volunteered with students before (in any capacity)?", note: "", options: ["Yes", "No"] },
+    M: { question: "What is your ethnicity?", note: "", options: ["Asian", "Black or African American", "Hispanic or Latino/a/x", "White", "Native American or Alaska Native", "Native Hawaiian or Pacific Islander", "Two or more races", "Prefer to self-describe", "Prefer not to say"] },
     N: { question: "Will you be able to access Zoom during your sessions?", note: "", options: ["Yes, I can access Zoom", "No, I'll provide an alternative"] },
     O: { question: "Please share a link to your personal meeting room.", note: "", options: [] },
-    P: { question: "Which age groups are you comfortable mentoring?", note: "Select all that apply.", options: ["High school", "Undergraduate", "Graduate"] },
-    Q: { question: "Anything else before you submit?", note: "", options: ["Nothing else — ready to submit", "I have a note (see above)"] }
+    P: { question: "How did you hear about our volunteer program?", note: "Select all that apply.", options: ["CodePath email", "A colleague", "Social media", "Not listed"] },
+    Q: { question: "Do you agree to the CodePath Volunteer Code of Conduct?", note: "", options: ["Yes, I agree", "No"] },
+    R: { question: "What city and state (or country) are you located in?", note: "", options: [] },
+    S: { question: "What is your gender?", note: "", options: ["Woman", "Man", "Non-binary", "Prefer to self-describe", "Prefer not to say"] }
   };
 
   /* ------------------------------------------------------------------ */
@@ -175,7 +178,7 @@
   /* ------------------------------------------------------------------ */
 
   function physicalFor(nodeId) {
-    if (/^q[A-Q]$/.test(nodeId)) return "q";
+    if (/^q[A-S]$/.test(nodeId)) return "q";
     return nodeId;
   }
 
@@ -221,7 +224,7 @@
   }
 
   function renderNode(nodeId) {
-    if (/^q([A-Q])$/.test(nodeId)) { renderQuestionNode(RegExp.$1); return; }
+    if (/^q([A-S])$/.test(nodeId)) { renderQuestionNode(RegExp.$1); return; }
     if (nodeId === "slots") { renderSlotsNode(); return; }
     if (nodeId === "slotreview") { renderSlotReview(); return; }
   }
@@ -273,11 +276,14 @@
     return QUESTIONS[letter] || DEFAULT_QUESTIONS[letter] || { question: "Question " + letter, note: "", options: [] };
   }
 
+  var EXCLUSIVE_OPTION_RE = /^not listed$/i;
+
   function renderChoiceList(container, name, options, selected, multi) {
     container.innerHTML = "";
     var list = document.createElement("div");
     list.className = "choice-list";
     list.setAttribute("role", multi ? "group" : "radiogroup");
+    var inputs = [];
     options.forEach(function (opt, i) {
       var wrap = document.createElement("div");
       wrap.className = "choice";
@@ -295,8 +301,28 @@
       wrap.appendChild(input);
       wrap.appendChild(label);
       list.appendChild(wrap);
+      inputs.push(input);
     });
     container.appendChild(list);
+
+    // For a multi-select with a "Not listed" (or similarly exclusive) option:
+    // picking it clears and disables every other option, and picking any
+    // other option clears and disables it — the two are mutually exclusive.
+    if (multi) {
+      var exclusive = inputs.filter(function (inp) { return EXCLUSIVE_OPTION_RE.test(inp.value); });
+      if (exclusive.length) {
+        var syncExclusivity = function () {
+          var exclusiveChecked = exclusive.some(function (inp) { return inp.checked; });
+          var othersChecked = inputs.some(function (inp) { return exclusive.indexOf(inp) === -1 && inp.checked; });
+          inputs.forEach(function (inp) {
+            var isExclusive = exclusive.indexOf(inp) > -1;
+            inp.disabled = isExclusive ? othersChecked : exclusiveChecked;
+          });
+        };
+        inputs.forEach(function (inp) { inp.addEventListener("change", syncExclusivity); });
+        syncExclusivity();
+      }
+    }
   }
 
   function renderQuestionNode(letter) {
@@ -410,10 +436,18 @@
     }
     if (letter === "B") {
       if (!isYesAnswer(value)) { goToNode("ending2"); return; }
-      // First-timers confirmed to be US-based haven't given an email yet —
-      // collect it here (reusing column C's question) before moving on.
-      // Returning volunteers already gave theirs earlier, to look themselves
-      // up, so they skip straight to D.
+      // A matched returning volunteer already gave us D through T's worth of
+      // identity/profile info in the welcome-back pop-up (and could edit it
+      // there) — skip straight to picking time slots instead of asking all
+      // of that again. An unmatched returning volunteer has no such profile
+      // to draw from, so they still go through D onward like a first-timer,
+      // just without the email-collection step first-timers get at qC
+      // (returning volunteers already gave theirs, to look themselves up).
+      if (state.matchedProfile) {
+        slotProgramIndex = 0;
+        goToNode("slots");
+        return;
+      }
       goToNode(state.isFirstTime ? "qC" : "qD");
       return;
     }
@@ -444,7 +478,9 @@
     if (letter === "J") { goToNode("qK"); return; }
     if (letter === "K") { goToNode("qL"); return; }
     if (letter === "L") { goToNode("qM"); return; }
-    if (letter === "M") { slotProgramIndex = 0; goToNode("slots"); return; }
+    if (letter === "M") { goToNode("qR"); return; }
+    if (letter === "R") { goToNode("qS"); return; }
+    if (letter === "S") { slotProgramIndex = 0; goToNode("slots"); return; }
     if (letter === "N") {
       if (isYesAnswer(value)) goToNode("qP"); else goToNode("qO");
       return;
@@ -822,6 +858,7 @@
       programs: state.programs,
       slots: state.slots,
       answers: state.answers,
+      companyFinal: state.companyFinal || "",
       matchedProfile: state.matchedProfile || null
     };
 
@@ -1054,7 +1091,7 @@
         if (data.questions[letter]) QUESTIONS[letter] = data.questions[letter];
       });
       // Re-render the question currently on screen, if any, with fresh text.
-      if (/^q[A-Q]$/.test(currentNode)) renderQuestionNode(currentNode.slice(1));
+      if (/^q[A-S]$/.test(currentNode)) renderQuestionNode(currentNode.slice(1));
     }
     if (data.ending1) applyEndingScreen("ending1", data.ending1);
     if (data.ending2) applyEndingScreen("ending2", data.ending2);
