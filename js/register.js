@@ -828,6 +828,19 @@
   // brackets) to have it replaced with the actual registrant's first name.
   var FIRST_NAME_TOKEN_RE = /\[\s*first\s*name[^\]]*\]/gi;
 
+  // Phrases that are always bolded in the ending message, regardless of
+  // whether the sheet editor wrapped them in **double asterisks** — case-
+  // insensitive, matched as whole words/punctuation so a near-identical
+  // sentence elsewhere isn't affected.
+  var ALWAYS_BOLD_PHRASES = [/what happens next\?/gi];
+
+  // Once a registration goes through, finishRegistration() records the name
+  // here so that a later sheet-content poll (every 30s, see pollSheetContent)
+  // re-rendering Ending Screen 1 with fresh sheet text doesn't blank the
+  // name back out to the raw "[First Name ...]" token — applyEndingScreen
+  // always re-applies this if it's set, not just right after submitting.
+  var lastKnownFirstName = null;
+
   // Prefer a matched returning volunteer's saved first name; otherwise use
   // whatever was typed at question D (first-timers, and unmatched returning
   // volunteers who went through D themselves).
@@ -846,18 +859,22 @@
   // link/email is still made clickable (via linkify) — letting a sheet
   // editor write a message with the same paragraph/bold structure as a
   // normal doc, no HTML required. If firstName is given, the bracketed
-  // "[First Name ...]" token is swapped for it first; blank firstName just
-  // removes the token (also tidying a leftover ", ." left behind).
+  // "[First Name ...]" token is swapped for it (and bolded) first; blank
+  // firstName just removes the token (also tidying a leftover ", ." left
+  // behind). ALWAYS_BOLD_PHRASES are bolded on top of any ** markup.
   function formatEndingMessageHtml(text, firstName) {
     var str = String(text || "");
     if (firstName !== undefined) {
-      str = str.replace(FIRST_NAME_TOKEN_RE, firstName || "");
+      str = str.replace(FIRST_NAME_TOKEN_RE, firstName ? "**" + firstName + "**" : "");
       str = str.replace(/,\s*\./g, ".").replace(/[ \t]+([.,])/g, "$1");
     }
     var paragraphs = str.split(/\n\s*\n+/).map(function (p) { return p.trim(); }).filter(Boolean);
     return paragraphs.map(function (para) {
       var html = linkify(para).replace(/\n/g, "<br>");
       html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      ALWAYS_BOLD_PHRASES.forEach(function (re) {
+        html = html.replace(re, function (match) { return "<strong>" + match + "</strong>"; });
+      });
       return "<p>" + html + "</p>";
     }).join("");
   }
@@ -868,7 +885,12 @@
     var d = ENDING_DATA[key];
     if (!els || !d) return;
     if (els.title) els.title.textContent = d.title || "";
-    if (els.message) els.message.innerHTML = formatEndingMessageHtml(d.message || "", vars && vars.firstName);
+    // Ending Screen 1 keeps showing the real name on every re-render (e.g.
+    // a periodic sheet-content refresh) once a registration has gone
+    // through, even if this particular call wasn't passed vars itself.
+    var firstName = (vars && vars.firstName !== undefined) ? vars.firstName
+      : (key === "ending1" ? lastKnownFirstName : undefined);
+    if (els.message) els.message.innerHTML = formatEndingMessageHtml(d.message || "", firstName === null ? undefined : firstName);
   }
 
   var ending2EmailInput = document.getElementById("ending2-email");
@@ -903,7 +925,8 @@
   // history itself is cleared, so there is no path back into the form to
   // submit it a second time.
   function finishRegistration() {
-    applyEndingScreen("ending1", null, { firstName: volunteerFirstName() });
+    lastKnownFirstName = volunteerFirstName();
+    applyEndingScreen("ending1", null, { firstName: lastKnownFirstName });
     navHistory = [];
     goToNode("ending1");
   }
