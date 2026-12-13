@@ -503,19 +503,23 @@ img { max-width: 100%; }
   opacity: .75;
 }
 .profile-field-row input[type="text"],
-.profile-field-row input[type="email"] {
+.profile-field-row input[type="email"],
+.profile-field-row select.select-input {
   width: 100%;
   padding: .6rem .8rem;
   border: 1px solid var(--line);
   border-radius: 10px;
   font: inherit;
   background: var(--white);
+  appearance: auto;
+  cursor: pointer;
 }
 .profile-field-row input:disabled {
   background: color-mix(in srgb, var(--line) 35%, var(--white));
   color: var(--navy);
   opacity: .85;
 }
+.profile-field-row select.select-input option[value=""] { color: #B7BBD0; }
 .profile-field-row .profile-events-list {
   margin: 0;
   padding-left: 1.2rem;
