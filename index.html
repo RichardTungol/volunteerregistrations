@@ -109,17 +109,20 @@
     <section class="screen" data-screen="slots" aria-labelledby="q-slots-title">
       <p class="eyebrow"><span class="badge" id="slots-badge">•</span> Availability</p>
       <h2 class="q-title" id="q-slots-title">Choose the time(s) you can volunteer.</h2>
-      <p class="q-sub" id="q-slots-sub">
-        Choose between 1 and 3 times. Each slot is a one-hour commitment to meet two students.
-      </p>
+      <p class="q-slots-range" id="q-slots-range" hidden></p>
+      <div class="q-sub" id="q-slots-sub"></div>
 
       <div class="slot-grid" id="slot-options"><!-- populated by register.js, one program's options at a time --></div>
 
       <span class="field-error" id="err-slots" role="alert"></span>
 
-      <p class="q-note">
-        We'll send calendar holds for the times you select. About one week before the event, we'll send your student matches, their resumes, and everything you need to prepare.
-      </p>
+      <div class="whats-next">
+        <strong class="whats-next-heading">What happens next?</strong>
+        <ul class="whats-next-list">
+          <li>We'll send calendar holds for the times you select.</li>
+          <li>About one week before the event, we'll send your student matches, their resumes, and everything you need to prepare.</li>
+        </ul>
+      </div>
 
       <div class="q-actions">
         <button class="btn btn-primary btn-advance" type="button" data-action="slots-next">OK</button>
