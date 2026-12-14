@@ -220,6 +220,41 @@ img { max-width: 100%; }
   margin: 1.25rem 0 0;
 }
 
+/* Date range under a time-slot screen's title — e.g. "(Mon, Oct 26 – Fri,
+   Oct 30)" — called out in the green accent rather than folded into the
+   title line itself. */
+.q-slots-range {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--green-ink);
+  font-size: 1.05rem;
+  margin: 0 0 1.1rem;
+}
+
+/* "What happens next?" block — used on the time-slot screen, under the
+   slot grid, to spell out the next steps as a short bulleted list rather
+   than one run-on sentence. Full-opacity (unlike .q-note above) since it's
+   the main body copy here, not a muted aside. */
+.whats-next {
+  margin-top: 1.6rem;
+  font-size: 1rem;
+  color: var(--navy);
+  line-height: 1.55;
+}
+.whats-next-heading {
+  display: block;
+  font-weight: 700;
+  color: var(--navy-deep);
+  margin: 0 0 .5rem;
+  font-size: 1.05rem;
+}
+.whats-next-list {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.whats-next-list li { margin: 0 0 .4rem; }
+.whats-next-list li:last-child { margin-bottom: 0; }
+
 /* ---------------------------------------------------------------------- */
 /* Welcome screen                                                          */
 /* ---------------------------------------------------------------------- */
