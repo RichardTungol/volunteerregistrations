@@ -68,13 +68,13 @@
     {
       key: "resume", status: "Open", title: "Resume Review Week", date: "Mon, Oct 26 – Fri, Oct 30",
       description: "A one-hour commitment to meet two students (30 minutes each) and give feedback on their resumes. CodePath provides checklists and feedback guides.",
-      slotNote: "Choose between 1 and 3 times you're free this week. Times are shown in PT, followed by ET.",
+      slotNote: "Times are shown in PT, followed by ET.",
       slotOptions: ["Mon, Oct 26 · 11am–12pm PT / 2–3pm ET", "Tue, Oct 27 · 9–10am PT / 12–1pm ET", "Wed, Oct 28 · 11am–12pm PT / 2–3pm ET", "Thu, Oct 29 · 12–1pm PT / 3–4pm ET", "Fri, Oct 30 · 2–3pm PT / 5–6pm ET"]
     },
     {
       key: "mentorship", status: "Open", title: "Mentorship Week", date: "Mon, Nov 2 – Fri, Nov 6",
       description: "A one-hour commitment to meet two students (30 minutes each) for informal career conversations. We provide a guide to help structure each session.",
-      slotNote: "Choose between 1 and 3 times you're free this week. Times are shown in PT, followed by ET.",
+      slotNote: "Times are shown in PT, followed by ET.",
       slotOptions: ["Mon, Nov 2 · 11am–12pm PT / 2–3pm ET", "Tue, Nov 3 · 9–10am PT / 12–1pm ET", "Wed, Nov 4 · 11am–12pm PT / 2–3pm ET", "Thu, Nov 5 · 12–1pm PT / 3–4pm ET", "Fri, Nov 6 · 2–3pm PT / 5–6pm ET"]
     }
   ];
@@ -679,10 +679,29 @@
     var badge = document.getElementById("slots-badge");
     if (badge) badge.textContent = String(slotProgramIndex + 1);
 
-    document.getElementById("q-slots-title").textContent =
-      "Choose your times for " + (program ? program.label : key) + (program && program.range ? " (" + program.range + ")" : "");
-    document.getElementById("q-slots-sub").textContent =
-      (program && program.slotNote) || "Choose between 1 and 3 times you're free this week.";
+    var label = program ? program.label : key;
+    document.getElementById("q-slots-title").textContent = "Choose your times for " + label;
+
+    var rangeEl = document.getElementById("q-slots-range");
+    if (rangeEl) {
+      if (program && program.range) {
+        rangeEl.textContent = "(" + program.range + ")";
+        rangeEl.hidden = false;
+      } else {
+        rangeEl.textContent = "";
+        rangeEl.hidden = true;
+      }
+    }
+
+    var subEl = document.getElementById("q-slots-sub");
+    if (subEl) {
+      var noteText = (program && program.slotNote) || "Times are shown in PT, followed by ET.";
+      subEl.innerHTML =
+        "<p>Please choose the time(s) you can volunteer during <strong>" + escapeHtml(label) + ".</strong></p>" +
+        "<p>You may commit to a minimum of one hour (to meet two students) or a maximum of three hours (to meet up to six students) over the course of the week.</p>" +
+        "<p>Please only choose timeslots when you can commit to being available.</p>" +
+        "<p>" + linkify(noteText).replace(/\b(PT|ET)\b/g, "<strong>$1</strong>") + " Please double-check your selection.</p>";
+    }
     setError("err-slots", "");
 
     var wrap = document.getElementById("slot-options");
