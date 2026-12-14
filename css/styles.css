@@ -210,6 +210,15 @@ img { max-width: 100%; }
   font-weight: 600;
   opacity: 1;
 }
+/* "What happens next?" (and similar sheet-authored headings wrapped in
+   <strong class="ending-heading"> by ALWAYS_BOLD_PHRASES in register.js)
+   reads as its own heading line wherever sheet-driven copy is rendered
+   through .q-sub — the time-slot screen's instructions as well as the
+   ending screens — not just the one screen that first needed it. */
+.q-sub strong.ending-heading {
+  display: block;
+  margin: 1.2em 0 .5em;
+}
 
 .q-note {
   font-size: 1rem;
@@ -230,30 +239,6 @@ img { max-width: 100%; }
   font-size: 1.05rem;
   margin: 0 0 1.1rem;
 }
-
-/* "What happens next?" block — used on the time-slot screen, under the
-   slot grid, to spell out the next steps as a short bulleted list rather
-   than one run-on sentence. Full-opacity (unlike .q-note above) since it's
-   the main body copy here, not a muted aside. */
-.whats-next {
-  margin-top: 1.6rem;
-  font-size: 1rem;
-  color: var(--navy);
-  line-height: 1.55;
-}
-.whats-next-heading {
-  display: block;
-  font-weight: 700;
-  color: var(--navy-deep);
-  margin: 0 0 .5rem;
-  font-size: 1.05rem;
-}
-.whats-next-list {
-  margin: 0;
-  padding-left: 1.2rem;
-}
-.whats-next-list li { margin: 0 0 .4rem; }
-.whats-next-list li:last-child { margin-bottom: 0; }
 
 /* ---------------------------------------------------------------------- */
 /* Welcome screen                                                          */
