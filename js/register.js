@@ -584,10 +584,14 @@
       matchedFieldsEl.appendChild(row);
     });
     if (matchedWorking.eventsHeader) {
+      var hr = document.createElement("hr");
+      hr.className = "profile-events-divider";
+      matchedFieldsEl.appendChild(hr);
+
       var row2 = document.createElement("div");
-      row2.className = "profile-field-row";
+      row2.className = "profile-field-row profile-field-row--events";
       var label2 = document.createElement("label");
-      label2.textContent = matchedWorking.eventsHeader + " (not editable)";
+      label2.textContent = matchedWorking.eventsHeader + ":";
       row2.appendChild(label2);
       var ul = document.createElement("ul");
       ul.className = "profile-events-list";
