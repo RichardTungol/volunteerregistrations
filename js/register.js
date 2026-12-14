@@ -64,17 +64,22 @@
   var PROGRAMS = {}; // populated by applyProgramList() from Page 1 content
   var SLOT_MAX = 3;
 
+  // Fallback body copy for the availability screen, used only if a program
+  // is missing from PROGRAMS entirely (shouldn't normally happen). Ordinary
+  // per-program copy comes from Page 1 row 8 via program.slotNote instead.
+  var DEFAULT_SLOT_NOTE = "Please select the time(s) you're available to volunteer. You can commit to a minimum of one hour and a maximum of three hours throughout the week. Times are listed in PT first, followed by ET. Please select only the timeslots you can commit to.\n\nWhat happens next?\nWe'll send calendar holds for your selected timeslot(s). Approximately one week before the event, you'll receive your student match details and preparation instructions. Please double-check your selection.";
+
   var DEFAULT_PROGRAM_LIST = [
     {
       key: "resume", status: "Open", title: "Resume Review Week", date: "Mon, Oct 26 – Fri, Oct 30",
       description: "A one-hour commitment to meet two students (30 minutes each) and give feedback on their resumes. CodePath provides checklists and feedback guides.",
-      slotNote: "Times are shown in PT, followed by ET.",
+      slotNote: "Please select the time(s) you're available to volunteer during Resume Review Week. You can commit to a minimum of one hour (two student reviews) and a maximum of three hours (up to six student reviews) throughout the week. Times are listed in PT first, followed by ET. Please select only the timeslots you can commit to.\n\nWhat happens next?\nWe'll send calendar holds for your selected timeslot(s). Approximately one week before the event, you'll receive your student match details and preparation instructions. Please double-check your selection.",
       slotOptions: ["Mon, Oct 26 · 11am–12pm PT / 2–3pm ET", "Tue, Oct 27 · 9–10am PT / 12–1pm ET", "Wed, Oct 28 · 11am–12pm PT / 2–3pm ET", "Thu, Oct 29 · 12–1pm PT / 3–4pm ET", "Fri, Oct 30 · 2–3pm PT / 5–6pm ET"]
     },
     {
       key: "mentorship", status: "Open", title: "Mentorship Week", date: "Mon, Nov 2 – Fri, Nov 6",
       description: "A one-hour commitment to meet two students (30 minutes each) for informal career conversations. We provide a guide to help structure each session.",
-      slotNote: "Times are shown in PT, followed by ET.",
+      slotNote: "Please select the time(s) you're available to volunteer during Mentorship Week. You can commit to a minimum of one hour (two student conversations) and a maximum of three hours (up to six student conversations) throughout the week. Times are listed in PT first, followed by ET. Please select only the timeslots you can commit to.\n\nWhat happens next?\nWe'll send calendar holds for your selected timeslot(s). Approximately one week before the event, you'll receive your student match details and preparation instructions. Please double-check your selection.",
       slotOptions: ["Mon, Nov 2 · 11am–12pm PT / 2–3pm ET", "Tue, Nov 3 · 9–10am PT / 12–1pm ET", "Wed, Nov 4 · 11am–12pm PT / 2–3pm ET", "Thu, Nov 5 · 12–1pm PT / 3–4pm ET", "Fri, Nov 6 · 2–3pm PT / 5–6pm ET"]
     }
   ];
@@ -693,14 +698,14 @@
       }
     }
 
+    // The screen's whole body copy — including any "What happens next?"
+    // section — is whatever's written in Page 1 row 8 for this program's
+    // column (see gas/Code.gs), run through the same paragraph/bold
+    // formatter the ending screens use, rather than any fixed wording here.
     var subEl = document.getElementById("q-slots-sub");
     if (subEl) {
-      var noteText = (program && program.slotNote) || "Times are shown in PT, followed by ET.";
-      subEl.innerHTML =
-        "<p>Please choose the time(s) you can volunteer during <strong>" + escapeHtml(label) + ".</strong></p>" +
-        "<p>You may commit to a minimum of one hour (to meet two students) or a maximum of three hours (to meet up to six students) over the course of the week.</p>" +
-        "<p>Please only choose timeslots when you can commit to being available.</p>" +
-        "<p>" + linkify(noteText).replace(/\b(PT|ET)\b/g, "<strong>$1</strong>") + " Please double-check your selection.</p>";
+      var noteText = (program && program.slotNote) || DEFAULT_SLOT_NOTE;
+      subEl.innerHTML = formatEndingMessageHtml(noteText);
     }
     setError("err-slots", "");
 
