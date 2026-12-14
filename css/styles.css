@@ -535,6 +535,17 @@ img { max-width: 100%; }
 }
 .profile-field-row .profile-events-list li { font-size: .9rem; }
 
+.profile-events-divider {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: .2rem 0 .4rem;
+}
+.profile-field-row--events label {
+  font-weight: 700;
+  opacity: 1;
+  color: var(--navy);
+}
+
 /* ---------------------------------------------------------------------- */
 /* Choice controls (checkbox / radio "pill" cards)                        */
 /* ---------------------------------------------------------------------- */
@@ -979,6 +990,20 @@ img { max-width: 100%; }
   margin: 0 0 1.1rem;
   opacity: .75;
   font-size: .9rem;
+}
+
+#matched-modal-sub {
+  opacity: 1;
+}
+#matched-modal-sub strong {
+  display: block;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: .25rem;
+}
+#matched-modal-sub .modal-sub-secondary {
+  display: block;
+  opacity: .75;
 }
 
 .modal-review-list {
